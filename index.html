@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pratham Gajjar — Data Analyst &amp; MSc AI Student</title>
+<meta name="description" content="Explore Pratham Gajjar’s interactive retail, team formation and bike-share projects. Data analyst studying artificial intelligence in London.">
+<link rel="icon" href="assets/pg.svg">
+<link rel="preload" href="assets/dm.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+const themes=['green','glass','silver','violet','gold']
+try{
+  const last=localStorage.getItem('pg-theme')
+  const pool=themes.filter(x=>x!==last)
+  const theme=last?pool[Math.floor(Math.random()*pool.length)]:'green'
+  document.documentElement.dataset.theme=theme
+  localStorage.setItem('pg-theme',theme)
+}catch{}
+</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="portal.js"></script>
+<script defer src="main.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+</defs></svg>
+<a class="skip" href="#projects">Skip to projects</a>
+<header>
+ <a href="#home" class="logo" aria-label="Pratham Gajjar home"><svg viewBox="0 0 74 44" aria-hidden="true"><path d="M6 42V7h17a11 11 0 1 1 0 22H6M66 12a16 16 0 1 0 2 11H52" stroke-width="9" fill="none" stroke="currentColor"/></svg></a>
+ <nav id="menu" aria-label="Main"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
+ <div class="actions"><a class="contact" href="#contact">Contact <svg><use href="#arrow"/></svg></a>
+ <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span></button></div>
+</header>
+<button id="cord" aria-label="Change theme" title="Pull to change theme">
+ <span class="thread"></span><span class="handle">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4"/></svg></span>
+</button>
+<span class="sr" id="announce" role="status"></span>
+<main>
+<section id="home">
+ <div class="hero">
+  <canvas id="art" aria-hidden="true"></canvas>
+  <div class="intro">
+   <div class="eyebrow location"><i></i> London, UK</div>
+   <h1>Pratham<br>Gajjar<span>.</span></h1>
+   <p>Data Analyst <b>/</b> MSc AI Student</p>
+   <div class="ctas"><a class="pill" id="enter" href="#projects">Enter portfolio <svg><use href="#arrow"/></svg></a><a class="cv" target="_blank" rel="noopener" href="Pratham-Gajjar-CV.pdf">View CV <svg><use href="#arrow"/></svg></a></div>
+  </div>
+  <button id="pause" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12" stroke="currentColor" stroke-width="2.6"/></svg></button>
+ </div>
+ <div class="strip">
+  <a class="eyebrow" href="#projects">Selected work</a>
+  <a href="https://gajjarpratham001-web.github.io/RetailIQ/" target="_blank" rel="noopener"><small>01</small>RetailIQ <svg><use href="#arrow"/></svg></a>
+  <a href="https://gajjarpratham001-web.github.io/CampusConnect/" target="_blank" rel="noopener"><small>02</small>CampusConnect <svg><use href="#arrow"/></svg></a>
+  <a href="https://gajjarpratham001-web.github.io/RetailIQ/dockshift/" target="_blank" rel="noopener"><small>03</small>DockShift <svg><use href="#arrow"/></svg></a>
+ </div>
+</section>
+<section class="block" id="projects" tabindex="-1">
+ <div class="eyebrow"><i></i> Live projects</div>
+ <h2>Selected work<span>.</span></h2>
+ <div class="cards">
+ <a class="card" href="https://gajjarpratham001-web.github.io/RetailIQ/" target="_blank" rel="noopener">
+  <div class="shot"><img src="assets/demo0.webp" width="1440" height="950" alt="RetailIQ executive overview with revenue trends"></div>
+  <div class="eyebrow">01 / Retail analytics</div>
+  <h3>RetailIQ</h3>
+  <p>Where does revenue come from? Filter sales by country and time period, compare customer segments and simulate a marketing campaign.</p>
+  <strong>Open live project <svg><use href="#arrow"/></svg></strong>
+ </a>
+ <a class="card" href="https://gajjarpratham001-web.github.io/CampusConnect/" target="_blank" rel="noopener">
+  <div class="shot"><img src="assets/demo1.webp" width="1440" height="950" alt="CampusConnect student team builder"></div>
+  <div class="eyebrow">02 / Explainable AI</div>
+  <h3>CampusConnect</h3>
+  <p>Build teams from 60 sample student profiles. Set the skills you need, review each match and see how a swap changes both teams’ scores.</p>
+  <strong>Open live project <svg><use href="#arrow"/></svg></strong>
+ </a>
+ <a class="card" href="https://gajjarpratham001-web.github.io/RetailIQ/dockshift/" target="_blank" rel="noopener">
+  <div class="shot"><img src="assets/demo2.webp" width="1440" height="950" alt="DockShift bike-share ridership overview"></div>
+  <div class="eyebrow">03 / Bike-share analytics</div>
+  <h3>DockShift</h3>
+  <p>Explore 992,943 rides across Jersey City and Hoboken in 2025. Find stations losing bikes at rush hour and compare two ways to prioritise refills.</p>
+  <strong>Open live project <svg><use href="#arrow"/></svg></strong>
+ </a>
+ </div>
+ <details><summary><span class="eyebrow">Case study</span>Amazon Books Reviews</summary>
+ <div class="study"><p>Do the most reviewed books also have the highest ratings? I analysed 891,122 cleaned reviews with PySpark and Spark SQL. For each year, I ranked the five most reviewed books and compared their review counts with their average ratings.</p>
+ <p>I compared built-in Spark functions with Python functions, checked approximate counts and percentiles against exact results, and partitioned the data by year and verified purchase status.</p></div></details>
+</section>
+<section id="experience" class="block split">
+ <h2>Experience<span>.</span></h2>
+ <div class="rows">
+ <article><div class="eyebrow">TactTree LLP / Oct 2023 – May 2024</div><h3>Data Analyst</h3><p>I cleaned over 50,000 rows in Python and pandas, traced discrepancies to individual MySQL records and prepared Excel reports for colleagues.</p></article>
+ <article><div class="eyebrow">Sbizzle / 1 month</div><h3>React.js Intern</h3><p>I built reusable React components and responsive layouts for different screen sizes.</p></article>
+ <article><div class="eyebrow">MaMo TechnoLabs LLP / 3 months</div><h3>UI/UX Design Intern</h3><p>I prototyped interfaces in Figma and worked with developers to refine navigation and spacing.</p></article>
+ </div>
+</section>
+<section id="about" class="block split">
+ <h2>About me<span>.</span></h2>
+ <div class="bio">
+ <p>I'm Pratham, a data analyst based in London. I’m studying for an MSc in Artificial Intelligence at the University of East London.</p>
+ <p>I like tracing surprising numbers back to the records behind them. My background in interface design shapes how I build dashboards so people can investigate the results themselves.</p>
+ <p>Outside work, I’ve played district-level cricket and I write poetry.</p>
+ <h3 class="eyebrow">Tools I work with</h3><p>Python, SQL, PySpark, Excel, Power BI, scikit-learn, Streamlit, React and Figma</p>
+ <a class="cv" href="Pratham-Gajjar-CV.pdf" target="_blank" rel="noopener">View CV <svg><use href="#arrow"/></svg></a>
+ </div>
+</section>
+</main>
+<footer class="block" id="contact">
+ <div class="eyebrow"><i></i> Contact</div><h2>Get in touch<span>.</span></h2>
+ <a class="mail" href="mailto:gajjarpratham001@gmail.com">gajjarpratham001@gmail.com <svg><use href="#arrow"/></svg></a>
+ <div class="end"><a href="https://github.com/gajjarpratham001-web" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a><a href="https://www.linkedin.com/in/pratham-gajjar-802950262/" target="_blank" rel="noopener">LinkedIn <svg><use href="#arrow"/></svg></a><a href="#home">Back to top ↑</a></div>
+</footer>
+</body>
+</html>
