@@ -15,10 +15,10 @@ function createPortal(canvas) {
   let last=0,age=0,raf,visible=true
   const ease=x=>x<0?0:x>1?1:x*x*(3-2*x)
   const mobile=matchMedia('(max-width:760px)')
-  const steps=220,layers=60
+  const steps=mobile.matches?158:238,layers=mobile.matches?56:84
   const points=[]
   for(let j=0;j<layers;j++){
-    const b=j/layers*tau
+    const b=j/layers
     for(let i=0;i<steps;i++){
       const a=i*tau/steps
       points.push([a,b,Math.random(),Math.random(),Math.random()])
@@ -49,45 +49,55 @@ function createPortal(canvas) {
   }
   function draw(now){
     const white=root.dataset.theme==='glass',small=mobile.matches
-    const t=age, approach=ease(fly*2.15),forward=ease((fly-.19)/.81)
-    const turn=0.53+.085*sin(t*.48)+.045*px
-    const cr=cos(turn),sr=sin(turn)
-    const cx=(small?.5:.728)*W+(small?0:px*12),cy=small?H-171:H*.54+py*10
+    const t=age*.24, approach=ease(fly*2.28),forward=ease((fly-.19)/.81)
+    const idle=1-approach
+    const cx=(small?.51:.693)*W+(small?0:px*19)
+    const cy=(small?H-180:H*.524)+py*12
     const centerX=cx+(W/2-cx)*approach,centerY=cy+(H/2-cy)*approach
-    const focal=scale*(1-approach)+min(W,H)*.465*approach
+    const width=small?W/2:W*.345, height=small?min(W*.415,174):H*.45
     ctx.clearRect(0,0,W,H)
     ctx.globalCompositeOperation=white?'source-over':'lighter'
     const bins=[[],[],[],[]]
-    const spin=t*.19
-    if(fly<.56){
-      const camera=4.9-5.7*ease(fly*1.85)
-      const tilt=.64+.05*sin(t*.66)+.04*py
+    if(fly<.54){
+      // Roll a flared sheet of points around the entrance. The outer strands
+      // extend beyond the frame, while the centre stays aligned with the camera.
+      const rotation=.395+.046*sin(t*.65)+.035*px
+      const cr=cos(rotation),sr=sin(rotation)
+      const near=1.0-1.24*ease(fly*1.91)
       for(let idx=0;idx<points.length;idx++){
         const [u,v,n,m,q]=points[idx]
-        const a=u+spin*.38, b=v+t*.34+.43*sin(3*a+t*.3)
-        const wave=sin(2*a-.7*t+.66*sin(b))
-        const r=1+.33*cos(b)+.095*wave+.053*cos(3*a+.47*t)
-        const depth=.33*sin(b)+.18*sin(2*a-.7*t)+.07*cos(3*a+b+t)
-        const x=r*cos(a),y=r*sin(a)
-        const Y=y*(tilt+approach*(1-tilt))+depth*(1-approach)
-        const z=(y*.7-depth*.7)*(1-approach)+sin(b)*.42
-        const f=4.8/(camera+z)
-        if(f<=0||f>7)continue
-        const scatter=pow(n,21)*.42
-        const sx=centerX+(x*cr-Y*sr+(m-.5)*scatter)*f*focal
-        const sy=centerY-(x*sr+Y*cr+(q-.5)*scatter)*f*focal
-        if(sx<-5||sy<-5||sx>W+5||sy>H+5)continue
-        const hot=.5+.5*cos(b-2*a+.34*t)
-        const lum=.34+.66*pow(.5+.5*cos(3*a+b*2+t*.32),2)
-        const color=hot>.78?(m>.82?3:2):hot>.30?1:0
-        const fade=ease((sx/W-.385)*9+approach)*(1-approach*.4)
-        const alpha=(small?1:fade)*(.59+.41*lum)*(.58+.42*m)*(1-.95*scatter)*min(1,f*f)
-        const rad=(.9+1.42*q+hot*.47)*f*min(1.26,max(.71,scale/245))*(1+scatter)
-        bins[color].push(sx,sy,rad,min(1,alpha*1.25))
+        const a=u+t*.22
+        const theta=a+v*(1.42+.14*sin(a*2+t*.51))
+        const c=cos(theta),s=sin(theta)
+        const fold=3*theta+v*5.65-t*.7
+        const flare=pow(v,1.48)
+        const tail=pow(Math.abs(c),6)
+        const widthWave=1+.145*sin(2*theta+1.4*v+t*.44)+.14*cos(fold)
+        const x=(.25+flare*(.56+.78*tail)*widthWave)*c
+        const y=(.15+flare*(.71+.135*sin(2*theta-t*.37)))*s
+        const warp=v*(.195*sin(fold)+.07*sin(2*fold+.8))
+        const depth=.16*v*sin(2*theta+3*v)+.15*v*cos(fold)
+        const f=1/(near+depth+approach*.17*v)
+        if(f<=0||f>9)continue
+        const noise=pow(n,20)*.12*flare
+        const dx=(x*cr-(y+warp)*sr+(m-.5)*noise)
+        const dy=(x*sr+(y+warp)*cr+(q-.5)*noise)
+        const sx=centerX+dx*f*(width*idle+min(W,H)*.68*approach)
+        const sy=centerY-dy*f*(height*idle+min(W,H)*.73*approach)
+        if(sx<0||sy<0||sx>W||sy>H)continue
+        const crest=pow(.5+.5*cos(fold-1.36),5)
+        const trail=.5+.5*cos(2*a+3.2*v-t*.4)
+        const hot=.62*crest+.38*trail
+        const color=hot>.65?(m>.81?3:2):hot>.19?1:0
+        const across=ease((sx/W-.421+ease((sy/H-.782)*7)*.39)*9+approach)
+        const fade=small?ease((sy-(H-365))/70)*ease((H-sy-18)/68):across*ease(sy/(H*.13))*ease((H-sy)/(H*.09))
+        const alpha=fade*(.43+.53*m)*(.45+.76*hot)*(.33+.67*ease(v*3))*(1-ease((v-.84)*6.4))
+        const rad=(.95+1.63*q+.49*hot)*(.45+.88*v)*f*min(1.31,max(.73,scale/230))
+        bins[color].push(sx,sy,min(8,rad),min(1,alpha*1.5))
       }
     }
     if(fly>.18){
-      const lines=small?96:154
+      const lines=small?80:126
       for(let j=0;j<170;j++){
         const z=j*.104+1.1-15.2*forward
         if(z<.38)continue
@@ -108,9 +118,9 @@ function createPortal(canvas) {
         const x=bin[i],y=bin[i+1],r=bin[i+2],alpha=bin[i+3]
         if(alpha<.035)continue
         ctx.globalAlpha=alpha
-        if(r<1.9)ctx.fillRect(x-r/2,y-r/2,r,r)
+        if(r<3.1)ctx.fillRect(x-r/2,y-r/2,r,r)
         else{ctx.beginPath();ctx.arc(x,y,r*.52,0,tau);ctx.fill()}
-        if(c>=1&&alpha>.66&&r>2.25){
+        if(c>=1&&alpha>.72&&r>2.45&&i%12===0){
           ctx.globalAlpha=alpha*.46
           const g=r*5
           ctx.drawImage(halo,x-g,y-g,g*2,g*2)
@@ -123,14 +133,14 @@ function createPortal(canvas) {
   function request(){if(!raf)raf=requestAnimationFrame(frame)}
   function frame(now){
     raf=0
-    if(!visible&&!playing)return
-    if(!paused)age+=min(50,now-last)/1000
+    if(!visible&&!playing||fly===1&&!playing)return
+    if(!paused)age+=min(160,max(0,now-last))/1000
     last=now
     px+=(mx-px)*.06;py+=(my-py)*.06
-    if(playing)fly=min(1,(now-start)/1980)
-    if(now-blendStart<550||!shades.length)shadesAt(now)
+    if(playing)fly=ease((now-start)/2700)
+    if(now-blendStart<550||!shades.length||palette!==target){shadesAt(now);if(now-blendStart>=480)palette=target}
     draw(now)
-    if(fly>=1){playing=false;onArrival();return}
+    if(playing&&fly>=1){playing=false;onArrival();return}
     if(!paused||playing||now-blendStart<500)request()
   }
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()})
