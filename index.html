@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pratham Gajjar — MSc AI Student</title>
-<meta name="description" content="Explore Pratham Gajjar’s interactive retail, team formation and bike-share projects. MSc Artificial Intelligence student at the University of East London.">
+<title>Pratham Gajjar — Portfolio</title>
+<meta name="description" content="Explore Pratham Gajjar’s interactive retail, team formation and bike-share projects.">
 <link rel="icon" href="assets/pg.svg">
 <link rel="preload" href="assets/dm.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -17,15 +17,19 @@ try{
   localStorage.setItem('pg-theme',theme)
 }catch{}
 </script>
-<link rel="stylesheet" href="style.css?v=3">
-<script defer src="portal.js?v=3"></script>
-<script defer src="main.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=posters1">
+<script defer src="waves.js?v=posters1"></script>
+<script defer src="main.js?v=posters1"></script>
+<noscript><style>
+html:not(.entered){overflow:auto}
+#home,#cord,header,.preview,.chapter{display:none!important}
+#inside[hidden],#contact[hidden]{display:block!important}
+</style></noscript>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
 </defs></svg>
-<a class="skip" href="#projects">Skip to projects</a>
 <header>
  <a href="#home" class="logo" aria-label="Pratham Gajjar home"><svg viewBox="0 0 74 44" aria-hidden="true"><path d="M6 42V7h17a11 11 0 1 1 0 22H6M66 12a16 16 0 1 0 2 11H52" stroke-width="9" fill="none" stroke="currentColor"/></svg></a>
 </header>
@@ -38,67 +42,73 @@ try{
 <section id="home">
  <div class="hero">
   <canvas id="art" aria-hidden="true"></canvas>
-  <a id="ring" href="#projects" tabindex="-1" aria-hidden="true"></a>
   <div class="intro">
    <h1>Pratham<br>Gajjar<span>.</span></h1>
-   <p>MSc AI Student</p>
-   <div class="ctas"><a class="pill" id="enter" href="#projects">Enter portfolio <svg><use href="#arrow"/></svg></a><a class="cv" target="_blank" rel="noopener" href="Pratham-Gajjar-CV.pdf">View CV <svg><use href="#arrow"/></svg></a></div>
+   <div class="ctas"><button class="pill" id="enter">Enter portfolio <svg><use href="#arrow"/></svg></button><a class="cv" target="_blank" rel="noopener" href="Pratham-Gajjar-CV.pdf">View CV <svg><use href="#arrow"/></svg></a></div>
   </div>
-  <a class="scroll" href="#projects"><span>↓</span> Scroll to explore</a>
   <button id="pause" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12" stroke="currentColor" stroke-width="2.6"/></svg><span>Enable motion</span></button>
  </div>
 </section>
-<section id="projects" class="block" aria-label="Selected projects" tabindex="-1" aria-roledescription="carousel">
- <div class="show-head">
-  <h2 class="eyebrow"><i></i>Selected work</h2>
-  <div class="switcher">
-    <button class="prev circle" aria-label="Previous project"><svg><use href="#arrow"/></svg></button>
-    <span id="count" class="eyebrow">01 / 03</span>
-    <button class="next circle" aria-label="Next project"><svg><use href="#arrow"/></svg></button>
-  </div>
+<div id="inside" hidden>
+<section id="projects" class="block" aria-labelledby="work-title" tabindex="-1">
+ <div class="work-header">
+  <h2 id="work-title">Selected work<span>.</span></h2>
+  <span class="eyebrow"><i></i>3 live projects</span>
  </div>
- <div class="gallery" aria-live="polite" aria-atomic="true">
-  <article class="slide" aria-label="Project 1 of 3">
-   <a class="card" target="_blank" rel="noopener" href="https://gajjarpratham001-web.github.io/RetailIQ/">
-    <div class="cover"><img width="887" height="589" src="assets/retail.webp" alt="A shopping trolley carrying a rising bar chart made of glass"></div>
-    <div class="copy"><div class="eyebrow">Retail analytics</div><h3>RetailIQ</h3>
-     <p>Which customers keep coming back, and when does a campaign pay for itself? I built a dashboard that connects sales trends with customer behaviour and marketing costs.</p>
-     <p>Filter revenue by country or change the campaign budget to see how many customers you could reach.</p>
-     <strong class="pill">Open live project <svg><use href="#arrow"/></svg></strong>
+ <div class="gallery">
+  <article class="project" aria-labelledby="work0">
+   <div class="poster">
+   <div class="cover"><img width="887" height="589" src="assets/retail.webp" alt="A shopping trolley carrying a rising bar chart made of glass"></div>
+   <div class="project-info">
+    <div class="eyebrow">Retail analytics</div>
+    <h3 id="work0">RetailIQ</h3>
+    <p>Explore sales by country and see how campaign spending affects customer reach.</p>
+    <div class="project-actions">
+     <a class="launch" target="_blank" rel="noopener" aria-label="Open RetailIQ live project" href="https://gajjarpratham001-web.github.io/RetailIQ/">Live project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+     <button class="preview" aria-label="Preview RetailIQ" aria-haspopup="dialog">Preview</button>
     </div>
-   </a>
+   </div>
+   </div>
+   <template><p>Which customers keep coming back, and when does a campaign pay for itself? I built a dashboard that connects sales trends with customer behaviour and marketing costs.</p><p>Filter revenue by country or change the campaign budget to see how many customers you could reach.</p></template>
   </article>
-  <article class="slide" aria-label="Project 2 of 3" hidden>
-   <a class="card" target="_blank" rel="noopener" href="https://gajjarpratham001-web.github.io/CampusConnect/">
-    <div class="cover"><img width="887" height="588" src="assets/campus.webp" alt="Six glass figures connected as a team"></div>
-    <div class="copy"><div class="eyebrow">Intelligent team formation</div><h3>CampusConnect</h3>
-     <p>Matching students by skills alone can leave teams with conflicting schedules. I built a team builder that also considers interests and availability, then explains each match.</p>
-     <p>Try the 60 sample profiles. Set a team size, swap two students and compare the scores.</p>
-     <strong class="pill">Open live project <svg><use href="#arrow"/></svg></strong>
+  <article class="project" aria-labelledby="work1">
+   <div class="poster">
+   <div class="cover"><img width="887" height="588" src="assets/campus.webp" alt="Six glass figures connected as a team"></div>
+   <div class="project-info">
+    <div class="eyebrow">Team formation</div>
+    <h3 id="work1">CampusConnect</h3>
+    <p>Build teams from 60 profiles and compare matches by skills, interests and availability.</p>
+    <div class="project-actions">
+     <a class="launch" target="_blank" rel="noopener" aria-label="Open CampusConnect live project" href="https://gajjarpratham001-web.github.io/CampusConnect/">Live project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+     <button class="preview" aria-label="Preview CampusConnect" aria-haspopup="dialog">Preview</button>
     </div>
-   </a>
+   </div>
+   </div>
+   <template><p>Matching students by skills alone can leave teams with conflicting schedules. I built a team builder that also considers interests and availability, then explains each match.</p><p>Try the 60 sample profiles. Set a team size, swap two students and compare the scores.</p></template>
   </article>
-  <article class="slide" aria-label="Project 3 of 3" hidden>
-   <a class="card" target="_blank" rel="noopener" href="https://gajjarpratham001-web.github.io/RetailIQ/dockshift/">
-    <div class="cover"><img width="887" height="589" src="assets/dock.webp" alt="A city bike and a glowing route through a miniature city"></div>
-    <div class="copy"><div class="eyebrow">Bike-share analytics</div><h3>DockShift</h3>
-     <p>Which stations need bikes before the morning rush? I analysed 992,943 rides in Jersey City and Hoboken to compare two ways of choosing where crews should go first.</p>
-     <p>Explore a station’s departures and returns, then see how each strategy performed on later trips.</p>
-     <strong class="pill">Open live project <svg><use href="#arrow"/></svg></strong>
+  <article class="project" aria-labelledby="work2">
+   <div class="poster">
+   <div class="cover"><img width="887" height="589" src="assets/dock.webp" alt="A city bike and a glowing route through a miniature city"></div>
+   <div class="project-info">
+    <div class="eyebrow">Bike-share analytics</div>
+    <h3 id="work2">DockShift</h3>
+    <p>Use 992,943 rides to compare two ways of restocking bike stations before rush hour.</p>
+    <div class="project-actions">
+     <a class="launch" target="_blank" rel="noopener" aria-label="Open DockShift live project" href="https://gajjarpratham001-web.github.io/RetailIQ/dockshift/">Live project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+     <button class="preview" aria-label="Preview DockShift" aria-haspopup="dialog">Preview</button>
     </div>
-   </a>
+   </div>
+   </div>
+   <template><p>Which stations need bikes before the morning rush? I analysed 992,943 rides in Jersey City and Hoboken to compare two ways of choosing where crews should go first.</p><p>Explore a station’s departures and returns, then see how each strategy performed on later trips.</p></template>
   </article>
  </div>
- <div class="gallery-foot">
-  <div class="markers" aria-label="Choose a project" role="group">
-   <button aria-label="Show RetailIQ" aria-pressed="true"></button>
-   <button aria-label="Show CampusConnect" aria-pressed="false"></button>
-   <button aria-label="Show DockShift" aria-pressed="false"></button>
-  </div>
-  <button id="preview">Preview dashboard <svg><use href="#arrow"/></svg></button>
- </div>
- <dialog id="screen" aria-label="Project preview"><form method="dialog"><button aria-label="Close preview" class="circle">×</button></form><img alt="Project interface preview"></dialog>
- <details class="books"><summary><span class="eyebrow">Case study</span>Amazon Books Reviews</summary>
+ <dialog id="screen" aria-labelledby="preview-title">
+  <form method="dialog"><h3 id="preview-title"></h3><button aria-label="Close preview" class="circle">×</button></form>
+  <img alt="">
+  <div class="project-details"></div>
+  <a id="preview-live" class="launch" target="_blank" rel="noopener">Live project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+ </dialog>
+ <details class="books"><summary><span class="eyebrow">Case study</span>Amazon Book Reviews</summary>
  <div class="study"><p>Do the most reviewed books also have the highest ratings? I analysed 891,122 cleaned reviews with PySpark and Spark SQL. For each year, I ranked the five most reviewed books and compared their review counts with their average ratings.</p>
  <p>I compared built-in Spark functions with Python functions, checked approximate counts and percentiles against exact results, and partitioned the data by year and verified purchase status.</p></div></details>
 </section>
@@ -150,8 +160,8 @@ try{
  <a class="cv" href="Pratham-Gajjar-CV.pdf" download>Download CV ↓</a>
  </div>
 </section>
-</main>
-<footer class="block" id="contact">
+</div></main>
+<footer hidden class="block" id="contact">
  <div class="eyebrow"><i></i> Contact</div><h2>Get in touch<span>.</span></h2>
  <a class="mail" href="mailto:gajjarpratham001@gmail.com">gajjarpratham001@gmail.com <svg><use href="#arrow"/></svg></a>
  <a class="phone" href="tel:+447471625784">+44 7471 625784</a>
@@ -159,7 +169,7 @@ try{
   <a href="https://www.linkedin.com/in/pratham-gajjar-802950262/" target="_blank" rel="noopener">LinkedIn <svg><use href="#arrow"/></svg></a>
   <a href="https://github.com/gajjarpratham001-web" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a>
   <a href="Pratham-Gajjar-CV.pdf" download>Download CV ↓</a>
-  <a href="#home">Back to top ↑</a>
+  <a href="#home">Replay intro ↺</a>
  </div>
 </footer>
 </body>

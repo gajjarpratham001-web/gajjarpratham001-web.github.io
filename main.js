@@ -8,7 +8,14 @@ try {
   const preference=sessionStorage.getItem('pg-motion')
   if(preference)paused=preference==='off'
 }catch{}
-const portal=createPortal(canvas)
+let portal
+try {
+  if(canvas.getContext('2d'))portal=createWaves(canvas)
+}catch{}
+if(!portal){
+  portal={enter:done=>done(),reset(){},color(){},pause(){}}
+  pause.hidden=true
+}
 function setPaused(value){
   paused=value
   portal.pause(paused)
@@ -21,7 +28,7 @@ setPaused(paused)
 pause.onclick=()=>{
   setPaused(!paused)
   try{sessionStorage.setItem('pg-motion',paused?'off':'on')}catch{}
-  get('announce').textContent=paused?'Motion paused':'Motion on. Select Enter portfolio to travel through the ring.'
+  get('announce').textContent=paused?'Motion paused':'Motion on. Select Enter portfolio to travel through the waves.'
 }
 motion.addEventListener('change',e=>{
   try{sessionStorage.removeItem('pg-motion')}catch{}
@@ -67,81 +74,88 @@ cord.onpointerup=cord.onpointercancel=e=>{
   drag=null
 }
 cord.onclick=e=>{if(e.detail===0){switchTheme();bounce(28,0)}}
-get('ring').onclick=get('enter').onclick=e=>{
-  if(paused||e.metaKey||e.ctrlKey)return
-  e.preventDefault()
+const home=get('home'),inside=get('inside'),footer=get('contact')
+history.scrollRestoration='manual'
+function arrive(){
+  document.querySelector('.logo').setAttribute('aria-label','Replay intro')
+  home.hidden=true
+  inside.hidden=footer.hidden=false
+  root.classList.remove('flying')
+  root.classList.add('entered')
+  header.inert=cord.inert=home.inert=false
+  window.scrollTo(0,0)
+  reveal(document.querySelector('.work-header'),'translateY(12px)',0,420)
+  projects.forEach((card,i)=>reveal(card,'translateY(26px) scale(.985)',60+i*80,590))
+  get('projects').focus({preventScroll:true})
+  flying=false
+}
+get('enter').onclick=()=>{
   if(flying)return
   flying=true
+  if(paused){arrive();return}
   root.classList.add('flying')
-  portal.enter(()=>{
-    const projects=get('projects')
-    history.pushState(null,'','#projects')
-    projects.scrollIntoView()
-    showSlide(active,1,true)
-    projects.focus({preventScroll:true})
-    canvas.classList.add('exit')
-    setTimeout(()=>{
-      root.classList.remove('flying')
-      canvas.classList.remove('exit')
-      portal.reset()
-      flying=false
-    },450)
-  })
+  header.inert=cord.inert=home.inert=true
+  // Still open the work if a device suspends canvas rendering during entry.
+  const fallback=setTimeout(()=>{if(flying)arrive()},8200)
+  portal.enter(()=>{clearTimeout(fallback);if(flying)arrive()})
 }
-
-const gallery=document.querySelector('.gallery')
-const slides=Array.from(gallery.querySelectorAll('.slide'))
-const markers=Array.from(document.querySelectorAll('.markers button'))
-let active=0,swipeOrigin,swiped=false
+function replay(e){
+  e.preventDefault()
+  if(flying)return
+  document.querySelector('.logo').setAttribute('aria-label','Pratham Gajjar home')
+  home.hidden=false
+  inside.hidden=footer.hidden=true
+  root.classList.remove('entered')
+  window.scrollTo(0,0)
+  portal.reset()
+  get('enter').focus({preventScroll:true})
+}
+document.querySelector('.logo').onclick=replay
+document.querySelector('.end a[href="#home"]').onclick=replay
+const projects=[...document.querySelectorAll('.project')]
 function reveal(element,from,delay=0,duration=630){
   if(paused||!element.animate)return
   element.animate([{opacity:0,transform:from},{opacity:1,transform:'none'}],
     {delay,duration,fill:'backwards',easing:'cubic-bezier(.18,.78,.2,1)'})
 }
-function showSlide(i,direction=1,arrival=false){
-  active=(i+slides.length)%slides.length
-  slides.forEach((slide,n)=>{
-    slide.hidden=n!==active
-    markers[n].setAttribute('aria-pressed',String(n===active))
+const dialog=get('screen')
+projects.forEach((project,active)=>{
+  // Use the stationary article bounds so tilt never changes the pointer origin.
+  const poster=project.querySelector('.poster')
+  const rest=()=>poster.classList.remove('tracking')
+  project.addEventListener('pointermove',e=>{
+    if(paused||motion.matches||e.pointerType==='touch'||dialog.open)return
+    const box=project.getBoundingClientRect()
+    const norm=x=>Math.max(-1,Math.min(1,2*x-1))
+    const x=norm((e.clientX-box.left)/box.width)
+    const y=norm((e.clientY-box.top)/box.height)
+    poster.style.setProperty('--pitch',(-5.5*y).toFixed(2)+'deg')
+    poster.style.setProperty('--turn',(7.5*x).toFixed(2)+'deg')
+    poster.style.setProperty('--light-x',(50+45*x)+'%')
+    poster.style.setProperty('--light-y',(50+45*y)+'%')
+    poster.classList.add('tracking')
   })
-  get('count').textContent='0'+(active+1)+' / 03'
-  const picture=slides[active].querySelector('.cover')
-  const copy=slides[active].querySelector('.copy')
-  get('preview').firstChild.textContent=active===1?'Preview team builder ':'Preview dashboard '
-  reveal(picture,arrival?'perspective(900px) translateZ(-150px)':'translateX('+direction*45+'px) scale(.97)',arrival?100:0,740)
-  reveal(copy,'translateY(25px)',arrival?245:80)
-}
-markers.forEach((button,n)=>button.onclick=()=>showSlide(n,n<active?-1:1))
-document.querySelector('.next').onclick=()=>showSlide(active+1)
-document.querySelector('.prev').onclick=()=>showSlide(active-1,-1)
-get('projects').addEventListener('keydown',e=>{
-  if(!['ArrowLeft','ArrowRight'].includes(e.key)||get('screen').open)return
-  e.preventDefault()
-  const d=e.key==='ArrowRight'?1:-1
-  const updateFocus=gallery.contains(document.activeElement)
-  showSlide(active+d,d)
-  if(updateFocus)slides[active].querySelector('a').focus({preventScroll:true})
-})
-gallery.addEventListener('pointerdown',e=>{swiped=false;swipeOrigin=[e.clientX,e.clientY]})
-gallery.addEventListener('pointercancel',()=>{swipeOrigin=null})
-gallery.addEventListener('pointerup',e=>{
-  if(!swipeOrigin)return
-  const dx=e.clientX-swipeOrigin[0],dy=e.clientY-swipeOrigin[1]
-  swipeOrigin=null
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){
-    swiped=true
-    const direction=dx<0?1:-1
-    showSlide(active+direction,direction)
+  project.addEventListener('pointerleave',rest)
+  project.addEventListener('pointercancel',rest)
+  window.addEventListener('blur',rest)
+  project.querySelector('.preview').onclick=()=>{
+    rest()
+    const img=dialog.querySelector('img')
+    const title=project.querySelector('h3').textContent
+    get('preview-title').textContent=title
+    get('preview-live').href=project.querySelector('.launch').href
+    img.src='assets/demo'+active+'.webp'
+    img.alt=title+' interface'
+    dialog.querySelector('.project-details').replaceChildren(project.querySelector('template').content.cloneNode(true))
+    dialog.showModal()
+    dialog.scrollTop=0
   }
 })
-gallery.addEventListener('click',e=>{if(swiped&&e.detail)e.preventDefault()})
-get('preview').onclick=()=>{
-  const dialog=get('screen'),img=dialog.querySelector('img')
-  img.src='assets/demo'+active+'.webp'
-  img.alt=slides[active].querySelector('h3').textContent+' interface'
-  dialog.showModal()
-}
-get('screen').addEventListener('click',e=>{if(e.target===get('screen'))get('screen').close()})
+dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return
+  const r=dialog.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+})
 
 const roles=get('roles'),chapter=document.querySelector('.chapter-title')
 const tabs=Array.from(roles.querySelectorAll('[role=tab]'))
@@ -180,22 +194,10 @@ const enterView=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
     if(!entry.isIntersecting)return
     enterView.unobserve(entry.target)
-    if(entry.target===gallery){
-      if(!flying)showSlide(active,1,true)
-    }else reveal(entry.target,'translateY(32px)',0,700)
+    reveal(entry.target,'translateY(32px)',0,700)
   })
 },{rootMargin:'0px 0px -7% 0px'})
-;[gallery,chapter,...document.querySelectorAll('#about > *,#contact > *, .books')].forEach(el=>enterView.observe(el))
-document.querySelectorAll('.scroll,.end a[href="#home"]').forEach(link=>{
-  link.onclick=e=>{
-    if(e.metaKey||e.ctrlKey)return
-    e.preventDefault()
-    const target=document.querySelector(link.hash)
-    history.pushState(null,'',link.hash)
-    target.scrollIntoView({behavior:paused?'instant':'smooth'})
-    target.focus({preventScroll:true})
-  }
-})
+;[chapter,...document.querySelectorAll('#about > *,#contact > *, .books')].forEach(el=>enterView.observe(el))
 function tuckCord(){root.classList.toggle('past-intro',scrollY>100)}
 addEventListener('scroll',tuckCord,{passive:true})
 tuckCord()
