@@ -250,7 +250,14 @@ dialog.addEventListener('click',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
 })
 
-const roles=get('roles'),chapter=document.querySelector('.chapter-title')
+const roles=get('roles')
+const tablist=roles.querySelector('[role=tablist]')
+const stackedLayout=matchMedia('(max-width:900px)')
+function updateTabOrientation(){
+  tablist.setAttribute('aria-orientation',stackedLayout.matches?'horizontal':'vertical')
+}
+updateTabOrientation()
+stackedLayout.addEventListener('change',updateTabOrientation)
 const tabs=Array.from(roles.querySelectorAll('[role=tab]'))
 function selectJob(index){
   tabs.forEach((button,i)=>{
@@ -261,15 +268,19 @@ function selectJob(index){
     details.hidden=!selected
   })
 }
-chapter.onclick=()=>{
-  roles.hidden=!roles.hidden
-  chapter.setAttribute('aria-expanded',String(!roles.hidden))
-  chapter.querySelector('.hint').textContent=roles.hidden?'Explore 4 roles':'Close roles'
-  if(!roles.hidden){
-    tabs.forEach((tab,i)=>reveal(tab,'translateY(48px)',i*75,760))
-    get('experience').scrollIntoView({behavior:paused?'instant':'smooth'})
+document.querySelectorAll('.chapter-title').forEach(button=>{
+  const content=get(button.getAttribute('aria-controls'))
+  const hint=button.querySelector('.hint')
+  const label=hint.textContent
+  button.onclick=()=>{
+    content.hidden=!content.hidden
+    button.setAttribute('aria-expanded',String(!content.hidden))
+    hint.textContent=content.hidden?label:'Close'
+    if(content.hidden)return
+    if(content===roles)tabs.forEach((tab,i)=>reveal(tab,'translateY(48px)',i*75,760))
+    button.closest('section').scrollIntoView({behavior:paused?'instant':'smooth'})
   }
-}
+})
 tabs.forEach((button,index)=>{
   button.onclick=()=>selectJob(index)
   button.onkeydown=e=>{
@@ -283,7 +294,7 @@ tabs.forEach((button,index)=>{
 })
 // Let titles lead, then bring each paragraph into view independently.
 const scrollItems=document.querySelectorAll(
-  '.books summary, .study p, #experience h2, [role=tabpanel] > *, '+
+  '.books summary, .study p, .chapter h2, [role=tabpanel] > *, #other-role > div > *, '+
   '#about h2, .bio > *, #contact > *'
 )
 const rises=new Map()
