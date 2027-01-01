@@ -1,0 +1,3 @@
+# NHS Insight
+Read PROJECT_SPEC.md and the methodology before changing calculations. Preserve missing and suppressed values, the native reporting frequency and the separation of emergency admissions from A&E arrivals. Use only public aggregate data. Keep patient-level information and secrets out of this repository. Verify observed facts against the source before generating insights. Never advertise operational indicators as official, clinical or safety measures.
+Use the README build commands. Update the tests, reproducible reports and Pages export after analytical changes. This source branch and the portfolio main branch have distinct histories. Publish only the web assets and aggregate outputs under NHS-Insight/ when authorised.

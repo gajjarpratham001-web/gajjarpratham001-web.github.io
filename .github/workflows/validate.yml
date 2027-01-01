@@ -1,0 +1,27 @@
+name: NHS Insight validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start a disposable SQL Server Developer instance
+        run: |
+          pw="Aa9_$(openssl rand -hex 18)"
+          echo "::add-mask::$pw"
+          echo "DATABASE_URL=mssql+pymssql://sa:$pw@127.0.0.1:1433/Insight" >> "$GITHUB_ENV"
+          docker run -d --name insight -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD="$pw" -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          pip install pandas duckdb SQLAlchemy pymssql
+          for i in {1..40}; do
+            docker exec insight /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$pw" -C -Q 'CREATE DATABASE Insight' -b && exit 0
+            sleep 3
+          done
+          exit 1
+      - name: Load facts, reconcile monthly totals and execute T-SQL catalogue
+        run: python warehouse.py --sqlserver
