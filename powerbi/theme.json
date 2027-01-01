@@ -1,0 +1,14 @@
+{
+  "name": "NHS Insight | Independent analysis",
+  "dataColors": ["#215ECD", "#078579", "#7157CD", "#C46A20", "#183558", "#679CD8"],
+  "background": "#FFFFFF",
+  "foreground": "#102441",
+  "tableAccent": "#215ECD",
+  "good": "#05766B",
+  "neutral": "#526A83",
+  "bad": "#A44312",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#102441"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 11, "color": "#40546C"}
+  }
+}

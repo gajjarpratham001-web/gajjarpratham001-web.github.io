@@ -1,0 +1,13 @@
+name,fromTable,fromColumn,toTable,toColumn,crossFilteringBehavior
+b9d94694-446c-5966-a818-7fe37e3bc8f3,Activity,MonthStart,CalendarMonth,MonthStart,oneDirection
+be369a03-14d4-5d47-bd1f-f87e57e6003d,Activity,Code,Provider,Code,oneDirection
+e613b717-4624-5f61-bbb8-c8de5f6a5342,Activity,Region,Region,Region,oneDirection
+3ef25958-1126-52fc-befd-8aded5734151,DepartmentDetail,MonthStart,CalendarMonth,MonthStart,oneDirection
+0df9f4e9-6dc3-55f8-b45b-abe9879e1227,DepartmentDetail,Code,Provider,Code,oneDirection
+e92298bf-18ba-560a-98da-1311a2125f5c,DepartmentDetail,Region,Region,Region,oneDirection
+a375641e-9df2-55b2-b626-b0f4f7431559,Capacity,QuarterEndMonth,CalendarMonth,MonthStart,oneDirection
+8d170aeb-4a6b-594b-a508-f3e4c3b5dbd6,Capacity,Code,Provider,Code,oneDirection
+5ca43e48-b3f2-56ef-907c-6079d2d18c2b,Capacity,Region,Region,Region,oneDirection
+eac1bd05-d269-5ff2-8eb8-6f889a61f821,Outlook,MonthStart,CalendarMonth,MonthStart,oneDirection
+a7097e26-6b53-566c-992b-d8e3d3765d48,Backtest,MonthStart,CalendarMonth,MonthStart,oneDirection
+062d1777-31ec-5170-b765-a1abdb0b8bf1,Review,MonthStart,CalendarMonth,MonthStart,oneDirection

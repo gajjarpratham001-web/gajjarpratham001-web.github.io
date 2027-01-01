@@ -216,3 +216,18 @@ def test_report(tmp_path, d):
     assert (
         x["Activity"].cell(x["Activity"].max_row, 2).value == d["england"][-1]["attend"]
     )
+
+
+def test_bi_metadata():
+    model = json.loads(Path("powerbi/model.bim").read_text())["model"]
+    tables = {t["name"]: {c["name"] for c in t["columns"]} for t in model["tables"]}
+    measures = [m["name"] for t in model["tables"] for m in t.get("measures", [])]
+    assert len(set(measures)) == len(measures) >= 30
+    for link in model["relationships"]:
+        for side in ["from", "to"]:
+            assert link[side + "Column"] in tables[link[side + "Table"]]
+    for t in model["tables"]:
+        assert (
+            Path("powerbi/queries") / (t["name"] + ".pq")
+        ).read_text().splitlines() == t["partitions"][0]["source"]["expression"]
+    assert len(json.loads(Path("powerbi/theme.json").read_text())["dataColors"]) >= 4

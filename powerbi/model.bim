@@ -1,0 +1,1052 @@
+{
+  "name": "NHS Insight",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-GB",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "CalendarMonth",
+        "columns": [
+          {
+            "name": "MonthStart",
+            "dataType": "dateTime",
+            "sourceColumn": "MonthStart",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DaysInMonth",
+            "dataType": "int64",
+            "sourceColumn": "DaysInMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CalendarYear",
+            "dataType": "int64",
+            "sourceColumn": "CalendarYear",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthNumber",
+            "dataType": "int64",
+            "sourceColumn": "MonthNumber",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearMonth",
+            "dataType": "string",
+            "sourceColumn": "YearMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FiscalStartYear",
+            "dataType": "int64",
+            "sourceColumn": "FiscalStartYear",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "CalendarMonth",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"vMonth\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"MonthStart\", \"DaysInMonth\", \"CalendarYear\", \"MonthNumber\", \"YearMonth\", \"FiscalStartYear\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"MonthStart\", type date}, {\"DaysInMonth\", Int64.Type}, {\"CalendarYear\", Int64.Type}, {\"MonthNumber\", Int64.Type}, {\"YearMonth\", type text}, {\"FiscalStartYear\", Int64.Type}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Provider",
+        "columns": [
+          {
+            "name": "Code",
+            "dataType": "string",
+            "sourceColumn": "Code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "LatestName",
+            "dataType": "string",
+            "sourceColumn": "LatestName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FirstReport",
+            "dataType": "dateTime",
+            "sourceColumn": "FirstReport",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "LastReport",
+            "dataType": "dateTime",
+            "sourceColumn": "LastReport",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Provider",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"Provider\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"Code\", \"LatestName\", \"FirstReport\", \"LastReport\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"Code\", type text}, {\"LatestName\", type text}, {\"FirstReport\", type date}, {\"LastReport\", type date}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Region",
+        "columns": [
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Region",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"Region\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"Region\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"Region\", type text}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Activity",
+        "columns": [
+          {
+            "name": "MonthStart",
+            "dataType": "dateTime",
+            "sourceColumn": "MonthStart",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Code",
+            "dataType": "string",
+            "sourceColumn": "Code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReportedName",
+            "dataType": "string",
+            "sourceColumn": "ReportedName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Attend",
+            "dataType": "int64",
+            "sourceColumn": "Attend",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Within4",
+            "dataType": "int64",
+            "sourceColumn": "Within4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Over4",
+            "dataType": "int64",
+            "sourceColumn": "Over4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Admit",
+            "dataType": "int64",
+            "sourceColumn": "Admit",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Via",
+            "dataType": "int64",
+            "sourceColumn": "Via",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Other",
+            "dataType": "int64",
+            "sourceColumn": "Other",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Dta4",
+            "dataType": "int64",
+            "sourceColumn": "Dta4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Dta12",
+            "dataType": "int64",
+            "sourceColumn": "Dta12",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Pressure",
+            "dataType": "double",
+            "sourceColumn": "Pressure",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Activity",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"vMonthly\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"MonthStart\", \"Code\", \"Region\", \"ReportedName\", \"Attend\", \"Within4\", \"Over4\", \"Admit\", \"Via\", \"Other\", \"Dta4\", \"Dta12\", \"Pressure\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"MonthStart\", type date}, {\"Code\", type text}, {\"Region\", type text}, {\"ReportedName\", type text}, {\"Attend\", Int64.Type}, {\"Within4\", Int64.Type}, {\"Over4\", Int64.Type}, {\"Admit\", Int64.Type}, {\"Via\", Int64.Type}, {\"Other\", Int64.Type}, {\"Dta4\", Int64.Type}, {\"Dta12\", Int64.Type}, {\"Pressure\", type number}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total A&E Attendances",
+            "expression": "SUM(Activity[Attend])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Total Emergency Admissions",
+            "expression": "SUM(Activity[Admit])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Via A&E",
+            "expression": "SUM(Activity[Via])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Other Routes",
+            "expression": "SUM(Activity[Other])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Admission Conversion",
+            "expression": "DIVIDE([Via A&E], [Total A&E Attendances])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Attendances Within Four Hours",
+            "expression": "SUM(Activity[Within4])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Attendances Over Four Hours",
+            "expression": "SUM(Activity[Over4])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Timed Attendances",
+            "expression": "[Attendances Within Four Hours] + [Attendances Over Four Hours]",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Four-Hour Performance Percentage",
+            "expression": "DIVIDE([Attendances Within Four Hours], [Timed Attendances])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Timing Coverage",
+            "expression": "DIVIDE([Timed Attendances], [Total A&E Attendances])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Historical Reference",
+            "expression": "IF(NOT ISBLANK([Four-Hour Performance Percentage]), 0.95)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Benchmark Gap",
+            "expression": "IF(NOT ISBLANK([Four-Hour Performance Percentage]), 100 * ([Four-Hour Performance Percentage] - [Historical Reference]))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "DTA Over Four Hours",
+            "expression": "SUM(Activity[Dta4])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "DTA Over Twelve Hours",
+            "expression": "SUM(Activity[Dta12])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Post Decision Delays Per 100 Admissions",
+            "expression": "DIVIDE(100 * [DTA Over Twelve Hours], [Total Emergency Admissions])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Previous Month Attendances",
+            "expression": "VAR d = SELECTEDVALUE(CalendarMonth[MonthStart]) RETURN IF(NOT ISBLANK(d), CALCULATE([Total A&E Attendances], FILTER(ALL(CalendarMonth), CalendarMonth[MonthStart] = EDATE(d,-1))))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Month-over-Month Demand Growth",
+            "expression": "VAR p = [Previous Month Attendances] RETURN IF(NOT ISBLANK([Total A&E Attendances]), DIVIDE([Total A&E Attendances] - p,p))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Previous Year Attendances",
+            "expression": "VAR d = SELECTEDVALUE(CalendarMonth[MonthStart]) RETURN IF(NOT ISBLANK(d), CALCULATE([Total A&E Attendances], FILTER(ALL(CalendarMonth), CalendarMonth[MonthStart] = EDATE(d,-12))))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Year-over-Year Growth",
+            "expression": "VAR p = [Previous Year Attendances] RETURN IF(NOT ISBLANK([Total A&E Attendances]), DIVIDE([Total A&E Attendances]-p,p))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Rolling Three-Month Demand",
+            "expression": "VAR d = SELECTEDVALUE(CalendarMonth[MonthStart]) VAR window3 = FILTER(ALL(CalendarMonth),CalendarMonth[MonthStart] <= d && CalendarMonth[MonthStart] > EDATE(d,-3)) RETURN IF(CALCULATE(DISTINCTCOUNT(Activity[MonthStart]),window3)=3,CALCULATE([Total A&E Attendances],window3))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Rolling Twelve-Month Demand",
+            "expression": "VAR d = SELECTEDVALUE(CalendarMonth[MonthStart]) VAR window12 = FILTER(ALL(CalendarMonth),CalendarMonth[MonthStart] <= d && CalendarMonth[MonthStart] > EDATE(d,-12)) RETURN IF(CALCULATE(DISTINCTCOUNT(Activity[MonthStart]),window12)=12,CALCULATE([Total A&E Attendances],window12))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Reporting Days",
+            "expression": "SUMX(VALUES(Activity[MonthStart]),DAY(EOMONTH(Activity[MonthStart],0)))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Average Daily Attendances",
+            "expression": "DIVIDE([Total A&E Attendances], [Reporting Days])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Reporting Providers",
+            "expression": "DISTINCTCOUNT(Activity[Code])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Provider Months",
+            "expression": "COUNTROWS(Activity)",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Missing Timing Returns",
+            "expression": "COUNTROWS(FILTER(Activity,ISBLANK(Activity[Within4]) || ISBLANK(Activity[Over4])))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Available Bed Days",
+            "expression": "SUMX(Capacity,Capacity[Available]*Capacity[QuarterDays])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Occupied Bed Days",
+            "expression": "SUMX(Capacity,Capacity[Occupied]*Capacity[QuarterDays])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Bed Occupancy Percentage",
+            "expression": "DIVIDE([Occupied Bed Days],[Available Bed Days])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "General Acute Occupancy",
+            "expression": "DIVIDE(SUMX(Capacity,Capacity[AcuteUsed]*Capacity[QuarterDays]),SUMX(Capacity,Capacity[AcuteOpen]*Capacity[QuarterDays]))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Available Daily Beds",
+            "expression": "DIVIDE([Available Bed Days],SUMX(VALUES(Capacity[QuarterEndMonth]),CALCULATE(MAX(Capacity[QuarterDays]))))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Eligible Rate",
+            "expression": "IF(HASONEVALUE(CalendarMonth[MonthStart]) && [Total A&E Attendances]>=5000 && [Timing Coverage]>=0.99 && CALCULATE(SUM(DepartmentDetail[Attend]),DepartmentDetail[Dept]=1)>0,[Four-Hour Performance Percentage])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Trust Performance Rank",
+            "expression": "VAR peers = FILTER(ALLSELECTED(Provider),NOT ISBLANK([Eligible Rate])) RETURN IF(HASONEVALUE(Provider[Code]) && NOT ISBLANK([Eligible Rate]),RANKX(peers,[Eligible Rate],,DESC,Skip))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Regional Performance",
+            "expression": "VAR area = VALUES(Activity[Region]) RETURN IF(COUNTROWS(area)=1,CALCULATE([Four-Hour Performance Percentage],REMOVEFILTERS(Provider),TREATAS(area,Region[Region])))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "England Performance",
+            "expression": "CALCULATE([Four-Hour Performance Percentage],REMOVEFILTERS(Provider),REMOVEFILTERS(Region))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Department Visits",
+            "expression": "SUM(DepartmentDetail[Attend])",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Department Within Four Hours",
+            "expression": "DIVIDE(SUM(DepartmentDetail[Within4]),SUM(DepartmentDetail[Within4])+SUM(DepartmentDetail[Over4]))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Provider Pressure Index",
+            "expression": "IF(HASONEVALUE(Provider[Code]) && HASONEVALUE(CalendarMonth[MonthStart]),SELECTEDVALUE(Activity[Pressure]))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Provider Months Under Review",
+            "expression": "COUNTROWS(FILTER(Activity,Activity[Pressure]>=60))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Forecast Demand",
+            "expression": "IF(HASONEVALUE(Outlook[ScopeName]),CALCULATE(SUM(Outlook[Estimate]),Outlook[Metric]=\"Attendances\"))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Forecast Lower",
+            "expression": "IF(HASONEVALUE(Outlook[ScopeName]) && HASONEVALUE(CalendarMonth[MonthStart]),CALCULATE(MAX(Outlook[LowerBound]),Outlook[Metric]=\"Attendances\"))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Forecast Upper",
+            "expression": "IF(HASONEVALUE(Outlook[ScopeName]) && HASONEVALUE(CalendarMonth[MonthStart]),CALCULATE(MAX(Outlook[UpperBound]),Outlook[Metric]=\"Attendances\"))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Forecast Variance",
+            "expression": "CALCULATE(SUMX(Backtest,Backtest[Observed]-Backtest[Prediction]),Backtest[Metric]=\"Attendances\")",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Attendance Test MAE",
+            "expression": "CALCULATE(AVERAGEX(Backtest,ABS(Backtest[Prediction]-Backtest[Observed])),Backtest[Metric]=\"Attendances\")",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Flags to Review",
+            "expression": "IF(HASONEVALUE(Review[ScopeName]),COUNTROWS(Review))",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Handover Delay Share",
+            "expression": "DIVIDE(SUM(Winter[Over60]),SUM(Winter[Known]))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Critical Care Occupancy",
+            "expression": "DIVIDE(SUM(Winter[CriticalUsed]),SUM(Winter[CriticalOpen]))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Activity Title",
+            "expression": "\"Emergency care  |  \" & SELECTEDVALUE(Region[Region],\"Selected areas\") & \"  |  \" & SELECTEDVALUE(CalendarMonth[YearMonth],\"Multiple months\")"
+          }
+        ]
+      },
+      {
+        "name": "DepartmentDetail",
+        "columns": [
+          {
+            "name": "MonthStart",
+            "dataType": "dateTime",
+            "sourceColumn": "MonthStart",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Code",
+            "dataType": "string",
+            "sourceColumn": "Code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Dept",
+            "dataType": "int64",
+            "sourceColumn": "Dept",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Attend",
+            "dataType": "int64",
+            "sourceColumn": "Attend",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Within4",
+            "dataType": "int64",
+            "sourceColumn": "Within4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Over4",
+            "dataType": "int64",
+            "sourceColumn": "Over4",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DepartmentDetail",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"vDepartment\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"MonthStart\", \"Code\", \"Region\", \"Dept\", \"Attend\", \"Within4\", \"Over4\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"MonthStart\", type date}, {\"Code\", type text}, {\"Region\", type text}, {\"Dept\", Int64.Type}, {\"Attend\", Int64.Type}, {\"Within4\", Int64.Type}, {\"Over4\", Int64.Type}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Capacity",
+        "columns": [
+          {
+            "name": "QuarterEndMonth",
+            "dataType": "dateTime",
+            "sourceColumn": "QuarterEndMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Code",
+            "dataType": "string",
+            "sourceColumn": "Code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Available",
+            "dataType": "double",
+            "sourceColumn": "Available",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Occupied",
+            "dataType": "double",
+            "sourceColumn": "Occupied",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AcuteOpen",
+            "dataType": "double",
+            "sourceColumn": "AcuteOpen",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AcuteUsed",
+            "dataType": "double",
+            "sourceColumn": "AcuteUsed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MaternityOpen",
+            "dataType": "double",
+            "sourceColumn": "MaternityOpen",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MaternityUsed",
+            "dataType": "double",
+            "sourceColumn": "MaternityUsed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MentalOpen",
+            "dataType": "double",
+            "sourceColumn": "MentalOpen",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MentalUsed",
+            "dataType": "double",
+            "sourceColumn": "MentalUsed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "LearningOpen",
+            "dataType": "double",
+            "sourceColumn": "LearningOpen",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "LearningUsed",
+            "dataType": "double",
+            "sourceColumn": "LearningUsed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "QuarterDays",
+            "dataType": "int64",
+            "sourceColumn": "QuarterDays",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Capacity",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"vCapacity\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"QuarterEndMonth\", \"Code\", \"Region\", \"Available\", \"Occupied\", \"AcuteOpen\", \"AcuteUsed\", \"MaternityOpen\", \"MaternityUsed\", \"MentalOpen\", \"MentalUsed\", \"LearningOpen\", \"LearningUsed\", \"QuarterDays\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"QuarterEndMonth\", type date}, {\"Code\", type text}, {\"Region\", type text}, {\"Available\", type number}, {\"Occupied\", type number}, {\"AcuteOpen\", type number}, {\"AcuteUsed\", type number}, {\"MaternityOpen\", type number}, {\"MaternityUsed\", type number}, {\"MentalOpen\", type number}, {\"MentalUsed\", type number}, {\"LearningOpen\", type number}, {\"LearningUsed\", type number}, {\"QuarterDays\", Int64.Type}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Outlook",
+        "columns": [
+          {
+            "name": "MonthStart",
+            "dataType": "dateTime",
+            "sourceColumn": "MonthStart",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ScopeName",
+            "dataType": "string",
+            "sourceColumn": "ScopeName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Metric",
+            "dataType": "string",
+            "sourceColumn": "Metric",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Estimate",
+            "dataType": "double",
+            "sourceColumn": "Estimate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "LowerBound",
+            "dataType": "double",
+            "sourceColumn": "LowerBound",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "UpperBound",
+            "dataType": "double",
+            "sourceColumn": "UpperBound",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Model",
+            "dataType": "string",
+            "sourceColumn": "Model",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Outlook",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"Outlook\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"MonthStart\", \"ScopeName\", \"Metric\", \"Estimate\", \"LowerBound\", \"UpperBound\", \"Model\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"MonthStart\", type date}, {\"ScopeName\", type text}, {\"Metric\", type text}, {\"Estimate\", type number}, {\"LowerBound\", type number}, {\"UpperBound\", type number}, {\"Model\", type text}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Backtest",
+        "columns": [
+          {
+            "name": "MonthStart",
+            "dataType": "dateTime",
+            "sourceColumn": "MonthStart",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Metric",
+            "dataType": "string",
+            "sourceColumn": "Metric",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Observed",
+            "dataType": "double",
+            "sourceColumn": "Observed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Prediction",
+            "dataType": "double",
+            "sourceColumn": "Prediction",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SeasonalBaseline",
+            "dataType": "double",
+            "sourceColumn": "SeasonalBaseline",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Method",
+            "dataType": "string",
+            "sourceColumn": "Method",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Backtest",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"Backtest\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"MonthStart\", \"Metric\", \"Observed\", \"Prediction\", \"SeasonalBaseline\", \"Method\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"MonthStart\", type date}, {\"Metric\", type text}, {\"Observed\", type number}, {\"Prediction\", type number}, {\"SeasonalBaseline\", type number}, {\"Method\", type text}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Review",
+        "columns": [
+          {
+            "name": "MonthStart",
+            "dataType": "dateTime",
+            "sourceColumn": "MonthStart",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ScopeName",
+            "dataType": "string",
+            "sourceColumn": "ScopeName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Metric",
+            "dataType": "string",
+            "sourceColumn": "Metric",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Observed",
+            "dataType": "double",
+            "sourceColumn": "Observed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Expected",
+            "dataType": "double",
+            "sourceColumn": "Expected",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ZScore",
+            "dataType": "double",
+            "sourceColumn": "ZScore",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Severity",
+            "dataType": "string",
+            "sourceColumn": "Severity",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Review",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"ExceptionLog\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"MonthStart\", \"ScopeName\", \"Metric\", \"Observed\", \"Expected\", \"ZScore\", \"Severity\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"MonthStart\", type date}, {\"ScopeName\", type text}, {\"Metric\", type text}, {\"Observed\", type number}, {\"Expected\", type number}, {\"ZScore\", type number}, {\"Severity\", type text}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Winter",
+        "columns": [
+          {
+            "name": "ReportDate",
+            "dataType": "dateTime",
+            "sourceColumn": "ReportDate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Known",
+            "dataType": "int64",
+            "sourceColumn": "Known",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Over60",
+            "dataType": "int64",
+            "sourceColumn": "Over60",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Handovers",
+            "dataType": "int64",
+            "sourceColumn": "Handovers",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CriticalOpen",
+            "dataType": "int64",
+            "sourceColumn": "CriticalOpen",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CriticalUsed",
+            "dataType": "int64",
+            "sourceColumn": "CriticalUsed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Diverts",
+            "dataType": "int64",
+            "sourceColumn": "Diverts",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Winter",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"DailySnapshot\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"ReportDate\", \"Known\", \"Over60\", \"Handovers\", \"CriticalOpen\", \"CriticalUsed\", \"Diverts\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"ReportDate\", type date}, {\"Known\", Int64.Type}, {\"Over60\", Int64.Type}, {\"Handovers\", Int64.Type}, {\"CriticalOpen\", Int64.Type}, {\"CriticalUsed\", Int64.Type}, {\"Diverts\", Int64.Type}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "SourceAudit",
+        "columns": [
+          {
+            "name": "Sha256",
+            "dataType": "string",
+            "sourceColumn": "Sha256",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceURL",
+            "dataType": "string",
+            "sourceColumn": "SourceURL",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReportingPeriod",
+            "dataType": "string",
+            "sourceColumn": "ReportingPeriod",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "SourceAudit",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Db = Sql.Database(\"localhost\", \"Insight\"),",
+                "    Rows = Db{[Schema=\"dbo\", Item=\"ReleaseLog\"]}[Data],",
+                "    Selected = Table.SelectColumns(Rows, {\"Sha256\", \"SourceURL\", \"ReportingPeriod\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"Sha256\", type text}, {\"SourceURL\", type text}, {\"ReportingPeriod\", type text}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "b9d94694-446c-5966-a818-7fe37e3bc8f3",
+        "fromTable": "Activity",
+        "fromColumn": "MonthStart",
+        "toTable": "CalendarMonth",
+        "toColumn": "MonthStart",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "be369a03-14d4-5d47-bd1f-f87e57e6003d",
+        "fromTable": "Activity",
+        "fromColumn": "Code",
+        "toTable": "Provider",
+        "toColumn": "Code",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "e613b717-4624-5f61-bbb8-c8de5f6a5342",
+        "fromTable": "Activity",
+        "fromColumn": "Region",
+        "toTable": "Region",
+        "toColumn": "Region",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "3ef25958-1126-52fc-befd-8aded5734151",
+        "fromTable": "DepartmentDetail",
+        "fromColumn": "MonthStart",
+        "toTable": "CalendarMonth",
+        "toColumn": "MonthStart",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "0df9f4e9-6dc3-55f8-b45b-abe9879e1227",
+        "fromTable": "DepartmentDetail",
+        "fromColumn": "Code",
+        "toTable": "Provider",
+        "toColumn": "Code",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "e92298bf-18ba-560a-98da-1311a2125f5c",
+        "fromTable": "DepartmentDetail",
+        "fromColumn": "Region",
+        "toTable": "Region",
+        "toColumn": "Region",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "a375641e-9df2-55b2-b626-b0f4f7431559",
+        "fromTable": "Capacity",
+        "fromColumn": "QuarterEndMonth",
+        "toTable": "CalendarMonth",
+        "toColumn": "MonthStart",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "8d170aeb-4a6b-594b-a508-f3e4c3b5dbd6",
+        "fromTable": "Capacity",
+        "fromColumn": "Code",
+        "toTable": "Provider",
+        "toColumn": "Code",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "5ca43e48-b3f2-56ef-907c-6079d2d18c2b",
+        "fromTable": "Capacity",
+        "fromColumn": "Region",
+        "toTable": "Region",
+        "toColumn": "Region",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "eac1bd05-d269-5ff2-8eb8-6f889a61f821",
+        "fromTable": "Outlook",
+        "fromColumn": "MonthStart",
+        "toTable": "CalendarMonth",
+        "toColumn": "MonthStart",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "a7097e26-6b53-566c-992b-d8e3d3765d48",
+        "fromTable": "Backtest",
+        "fromColumn": "MonthStart",
+        "toTable": "CalendarMonth",
+        "toColumn": "MonthStart",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "062d1777-31ec-5170-b765-a1abdb0b8bf1",
+        "fromTable": "Review",
+        "fromColumn": "MonthStart",
+        "toTable": "CalendarMonth",
+        "toColumn": "MonthStart",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ]
+  }
+}

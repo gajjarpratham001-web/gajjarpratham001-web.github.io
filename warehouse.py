@@ -108,7 +108,7 @@ def sqlserver():
         )
         for p in sorted({day(r["period"]) for r in d["ae"]}):
             cur.execute("EXEC dbo.RefreshMonth %s", (p,))
-        for name in ["Beds", "Outlook", "ExceptionLog", "DailySnapshot"]:
+        for name in ["Beds", "Outlook", "Backtest", "ExceptionLog", "DailySnapshot"]:
             cur.execute("DELETE FROM dbo." + name)
         put(
             "dbo.Beds",
@@ -118,6 +118,21 @@ def sqlserver():
                     "beds",
                     "period code region open_all used_all open_acute used_acute open_maternity used_maternity open_mental used_mental open_learning used_learning",
                 )
+            ],
+        )
+        put(
+            "dbo.Backtest",
+            [
+                (
+                    day(row["period"]),
+                    metric,
+                    row["actual"],
+                    row["prediction"],
+                    row["naive"],
+                    report["winner"],
+                )
+                for metric, report in d["models"]["models"].items()
+                for row in report["backtest"]
             ],
         )
         put(
@@ -162,6 +177,16 @@ def sqlserver():
         assert [(str(p)[:7], a, b) for p, a, b in cur.fetchall()] == [
             (r["period"], r["attend"], r["admit"]) for r in d["england"]
         ]
+        # Exercise every table and view read by the Power Query import definitions.
+        model = json.loads(Path("powerbi/model.bim").read_text())["model"]
+        for table in model["tables"]:
+            query = " ".join(table["partitions"][0]["source"]["expression"])
+            view = re.search(r'Item="(\w+)"', query)[1]
+            cur.execute(f"SELECT TOP 1 * FROM dbo.[{view}]")
+            assert cur.fetchone() is not None
+            assert {c["sourceColumn"] for c in table["columns"]} <= {
+                col[0] for col in cur.description
+            }
         for i, q in enumerate(
             Path("database/analytics.sql").read_text().strip().split(";"), 1
         ):

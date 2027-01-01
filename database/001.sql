@@ -42,3 +42,13 @@ BEGIN
  INSERT INTO dbo.AE SELECT * FROM #AE WHERE MonthStart=@MonthStart;
  INSERT INTO dbo.Department SELECT * FROM #Department WHERE MonthStart=@MonthStart;
 END
+GO
+IF OBJECT_ID('dbo.Backtest') IS NULL
+ CREATE TABLE dbo.Backtest(MonthStart date REFERENCES dbo.Period,Metric varchar(32),Observed float,Prediction float,SeasonalBaseline float,Method varchar(50),PRIMARY KEY(MonthStart,Metric));
+GO
+CREATE OR ALTER VIEW dbo.vDepartment AS
+ SELECT d.MonthStart,d.Code,a.Region,d.Dept,d.Attend,d.Within4,d.Over4 FROM dbo.Department d
+ JOIN dbo.AE a ON d.Code=a.Code AND d.MonthStart=a.MonthStart
+GO
+CREATE OR ALTER VIEW dbo.vMonth AS
+ SELECT MonthStart,DaysInMonth,YEAR(MonthStart) AS CalendarYear,MONTH(MonthStart) AS MonthNumber,CONVERT(char(7),MonthStart,126) AS YearMonth, YEAR(DATEADD(month,-3,MonthStart)) AS FiscalStartYear FROM dbo.Period
