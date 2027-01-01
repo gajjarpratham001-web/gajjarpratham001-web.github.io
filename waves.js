@@ -155,9 +155,9 @@ function createWaves(canvas){
     ctx.restore()
   }
   const chapters=[
-    ['Python','TECH UK','clean = df.drop_duplicates()'],
-    ['SQL','TECH UK','SELECT COUNT(*) FROM sales'],
-    ['Excel','TECH UK','=SUMIF(A:A, E2, B:B)'],
+    ['Python','TACTTREE','clean = df.drop_duplicates()'],
+    ['SQL','TACTTREE','SELECT COUNT(*) FROM sales'],
+    ['Excel','TACTTREE','=SUMIF(A:A, E2, B:B)'],
     ['PySpark','AMAZON BOOK REVIEWS','reviews.groupBy("year").count()'],
     ['Figma','MAMO TECHNOLABS','Wireframes   →   Prototypes'],
     ['JavaScript','SBIZZLE','items.map(renderItem)'],
