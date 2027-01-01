@@ -354,3 +354,31 @@ motion.addEventListener('change',()=>{
 function tuckCord(){root.classList.toggle('past-intro',scrollY>100)}
 addEventListener('scroll',tuckCord,{passive:true})
 tuckCord()
+
+// Native touch and trackpad scrolling share the same snap positions as buttons.
+const gallery=get('gallery')
+const previousCard=get('prev-card'),nextCard=get('next-card')
+function galleryStep(){return projects[1].offsetLeft-projects[0].offsetLeft}
+function showPosition(){
+  if(!gallery.clientWidth)return
+  const count=matchMedia('(max-width:900px)').matches?1:3
+  const first=Math.max(0,Math.min(projects.length-count,Math.round(gallery.scrollLeft/galleryStep())))
+  previousCard.disabled=first===0
+  nextCard.disabled=first+count===projects.length
+  const label=(count===1?first+1:(first+1)+'–'+(first+count))+' / '+projects.length
+  if(get('shown-cards').textContent!==label)get('shown-cards').textContent=label
+}
+function slideProjects(delta){
+  const step=galleryStep()
+  gallery.scrollTo({left:(Math.round(gallery.scrollLeft/step)+delta)*step,behavior:paused||motion.matches?'instant':'smooth'})
+}
+previousCard.onclick=()=>slideProjects(-1)
+nextCard.onclick=()=>slideProjects(1)
+gallery.addEventListener('scroll',showPosition,{passive:true})
+gallery.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  if(e.target!==gallery)gallery.focus({preventScroll:true})
+  slideProjects(e.key==='ArrowRight'?1:-1)
+})
+new ResizeObserver(showPosition).observe(gallery)

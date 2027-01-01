@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pratham Gajjar — Portfolio</title>
-<meta name="description" content="Explore Pratham Gajjar’s interactive retail, team formation and bike-share projects.">
+<meta name="description" content="Explore Pratham Gajjar’s interactive retail, team formation, transport and bike-share projects.">
 <link rel="icon" href="assets/pg.svg">
 <link rel="preload" href="assets/dm.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -17,9 +17,9 @@ try{
   localStorage.setItem('pg-theme',theme)
 }catch{}
 </script>
-<link rel="stylesheet" href="style.css?v=journey1">
+<link rel="stylesheet" href="style.css?v=pulse1">
 <script defer src="waves.js?v=tacttree1"></script>
-<script defer src="main.js?v=journey1"></script>
+<script defer src="main.js?v=pulse1"></script>
 <noscript><style>
 html:not(.entered){overflow:auto}
 #home,#cord,header,.preview,.chapter{display:none!important}
@@ -54,9 +54,9 @@ html:not(.entered){overflow:auto}
 <section id="projects" class="block" aria-labelledby="work-title" tabindex="-1">
  <div class="work-header">
   <h2 id="work-title">Selected work<span>.</span></h2>
-  <span class="eyebrow"><i></i>3 live projects</span>
+  <span class="eyebrow"><i></i>4 live projects</span>
  </div>
- <div class="gallery">
+ <div class="gallery" id="gallery" tabindex="0" role="region" aria-label="Live projects. Swipe or use the arrow keys to browse.">
   <article class="project" aria-labelledby="work0">
    <div class="poster">
    <div class="cover"><img width="887" height="589" src="assets/retail.webp" alt="A shopping trolley carrying a rising bar chart made of glass"></div>
@@ -102,6 +102,26 @@ html:not(.entered){overflow:auto}
    </div>
    <template><p>Which stations need bikes before the morning rush? I analysed 992,943 rides in Jersey City and Hoboken to compare two ways of choosing where crews should go first.</p><p>Explore a station’s departures and returns, then see how each strategy performed on later trips.</p></template>
   </article>
+  <article class="project" aria-labelledby="work3">
+   <div class="poster">
+    <div class="cover"><img width="888" height="592" src="assets/london.webp" alt="A red double-decker bus on a miniature map of London"></div>
+    <div class="project-info">
+     <div class="eyebrow">Transport analytics</div>
+     <h3 id="work3">LondonPulse</h3>
+     <p>Explore London travel patterns, forecast demand and plan where to move shared bikes.</p>
+     <div class="project-actions">
+      <a class="launch" target="_blank" rel="noopener" aria-label="Open LondonPulse live project" href="https://gajjarpratham001-web.github.io/LondonPulse/">Live project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button class="preview" aria-label="Preview LondonPulse" aria-haspopup="dialog">Preview</button>
+     </div>
+    </div>
+   </div>
+   <template><p>How does London travel across the week? I analysed daily Tube and bus demand alongside 4.1 million Santander Cycles hires, then tested six forecasting methods on later dates.</p><p>Find busy stations on the map, compare forecasts with actual journeys or change the number of bikes available for a morning shift.</p></template>
+  </article>
+ </div>
+ <div class="gallery-nav">
+  <button class="circle" id="prev-card" aria-controls="gallery" aria-label="Previous project">←</button>
+  <span class="eyebrow" id="shown-cards" aria-live="polite"></span>
+  <button class="circle" id="next-card" aria-controls="gallery" aria-label="Next project">→</button>
  </div>
  <dialog id="screen" aria-labelledby="preview-title">
   <form method="dialog"><h3 id="preview-title"></h3><button aria-label="Close preview" class="circle">×</button></form>
