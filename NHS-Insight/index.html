@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NHS Insight · Emergency care in England</title>
+    <meta
+      name="description"
+      content="Explore NHS England emergency care statistics, compare providers and test hypothetical resource plans. Independent portfolio project by Pratham Gajjar."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="lib/leaflet.css" />
+    <link rel="stylesheet" href="lib/MarkerCluster.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script defer src="lib/plotly-basic.min.js"></script>
+    <script defer src="lib/leaflet.js"></script>
+    <script defer src="lib/leaflet.markercluster.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <a href="#overview" class="brand"
+        ><img src="mark.svg" alt="" width="38" />NHS <b>Insight</b></a
+      >
+      <nav></nav>
+      <a class="author" href="#about"
+        ><span>PG</span>
+        <div>Pratham Gajjar<small>Independent project</small></div></a
+      >
+    </aside>
+    <button id="shade" aria-label="Close navigation"></button>
+    <main>
+      <header>
+        <div>
+          <button id="menu" aria-label="Toggle navigation">☰</button
+          ><span class="crumb">Emergency care　 /　 </span
+          ><b id="current">England</b>
+        </div>
+        <a href="#quality" id="fresh">Checking coverage</a>
+      </header>
+      <article id="view">
+        <div class="empty">Loading NHS England statistics…</div>
+      </article>
+      <footer>
+        Independent educational analysis of NHS England data. No NHS affiliation
+        or clinical use.
+        <a
+          href="https://github.com/gajjarpratham001-web/gajjarpratham001-web.github.io/tree/nhs-insight"
+          >Source on GitHub ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
