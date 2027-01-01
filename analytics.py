@@ -21,7 +21,11 @@ def divide(a, b):
 
 
 def enrich(a):
-    a = a.sort_values(["code", "period"]).copy()
+    a = (
+        a.drop(columns=["last_year"], errors="ignore")
+        .sort_values(["code", "period"])
+        .copy()
+    )
     a["performance"] = 100 * divide(a.within4, a.within4 + a.over4)
     a["delay_rate"] = 100 * divide(a.dta12, a.admit)
     a["coverage"] = 100 * divide(a.within4 + a.over4, a.attend)
@@ -82,20 +86,22 @@ def detect(a):
             iqr = rolling.quantile(0.75) - rolling.quantile(0.25)
             for t in z[z.abs() >= 3.5].index:
                 out.append(
-                    dict(
-                        code=code,
-                        period=t.strftime("%Y-%m"),
-                        metric=metric,
-                        observed=y[t],
-                        expected=expected[t],
-                        delta=y[t] - expected[t],
-                        pct=(y[t] / expected[t] - 1) * 100 if expected[t] > 0 else None,
-                        z=z[t],
-                        severity="High" if abs(z[t]) >= 5 else "Review",
-                        iqr_check=bool(
+                    {
+                        "code": code,
+                        "period": t.strftime("%Y-%m"),
+                        "metric": metric,
+                        "observed": y[t],
+                        "expected": expected[t],
+                        "delta": y[t] - expected[t],
+                        "pct": (y[t] / expected[t] - 1) * 100
+                        if expected[t] > 0
+                        else None,
+                        "z": z[t],
+                        "severity": "High" if abs(z[t]) >= 5 else "Review",
+                        "iqr_check": bool(
                             abs(y[t] - expected[t]) > max(2 * iqr[t], 3 * floor)
                         ),
-                    )
+                    }
                 )
     return pd.DataFrame(out).sort_values("period", ascending=False)
 

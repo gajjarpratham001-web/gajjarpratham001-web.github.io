@@ -1,0 +1,3 @@
+web/lib/* linguist-vendored
+web/reports/* linguist-generated
+web/regions.json linguist-generated

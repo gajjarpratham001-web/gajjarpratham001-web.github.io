@@ -9,18 +9,34 @@ import pandas as pd
 
 from fetch import OUT, RAW
 
-regions = dict(
-    Y56="London",
-    Y58="South West",
-    Y59="South East",
-    Y60="Midlands",
-    Y61="East of England",
-    Y62="North West",
-    Y63="North East and Yorkshire",
-)
-fields = (
-    "t1 t2 t3 attend w1 w2 w3 within4 o1 o2 o3 over4 via other admit dta4 dta12".split()
-)
+regions = {
+    "Y56": "London",
+    "Y58": "South West",
+    "Y59": "South East",
+    "Y60": "Midlands",
+    "Y61": "East of England",
+    "Y62": "North West",
+    "Y63": "North East and Yorkshire",
+}
+fields = [
+    "t1",
+    "t2",
+    "t3",
+    "attend",
+    "w1",
+    "w2",
+    "w3",
+    "within4",
+    "o1",
+    "o2",
+    "o3",
+    "over4",
+    "via",
+    "other",
+    "admit",
+    "dta4",
+    "dta12",
+]
 sectors = ["all", "acute", "learning", "maternity", "mental"]
 
 
@@ -173,20 +189,20 @@ def run():
         comp.insert(0, "feed", feed)
         control.append(comp.reset_index())
         quality.append(
-            dict(
-                feed=feed,
-                rows=len(a),
-                accepted=len(b),
-                quarantined=len(bad),
-                componentRows=int(component.sum()),
-                duplicates=dups,
-                missing=a.isna().sum().to_dict(),
-                missingPct=(a.isna().mean() * 100).round(2).to_dict(),
-                start=b.period.min(),
-                end=b.period.max(),
-                periods=b.period.nunique(),
-                codes=b.code.nunique(),
-            )
+            {
+                "feed": feed,
+                "rows": len(a),
+                "accepted": len(b),
+                "quarantined": len(bad),
+                "componentRows": int(component.sum()),
+                "duplicates": dups,
+                "missing": a.isna().sum().to_dict(),
+                "missingPct": (a.isna().mean() * 100).round(2).to_dict(),
+                "start": b.period.min(),
+                "end": b.period.max(),
+                "periods": b.period.nunique(),
+                "codes": b.code.nunique(),
+            }
         )
         print(
             feed,
@@ -267,14 +283,14 @@ def run():
             continue
         row = ambulance.iloc[7]
         amb.append(
-            dict(
-                day=pd.Timestamp(t).strftime("%Y-%m-%d"),
-                known=row[j],
-                over30=row[j + 2],
-                over60=row[j + 4],
-                unknown=row[j + 5],
-                handovers=row[j + 6],
-            )
+            {
+                "day": pd.Timestamp(t).strftime("%Y-%m-%d"),
+                "known": row[j],
+                "over30": row[j + 2],
+                "over60": row[j + 4],
+                "unknown": row[j + 5],
+                "handovers": row[j + 6],
+            }
         )
     daily = pd.DataFrame(amb)
     book = pd.ExcelFile(file("sitrep_daily"))
@@ -299,11 +315,11 @@ def run():
     Path("web/regions.json").write_bytes(file("boundary_2024-01").read_bytes())
     (OUT / "quality.json").write_text(
         json.dumps(
-            dict(
-                files=len(files),
-                quality=quality,
-                schemas={k: len(v) for k, v in adapters.items()},
-            ),
+            {
+                "files": len(files),
+                "quality": quality,
+                "schemas": {k: len(v) for k, v in adapters.items()},
+            },
             indent=2,
         )
     )

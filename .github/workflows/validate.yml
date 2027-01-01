@@ -25,3 +25,22 @@ jobs:
           exit 1
       - name: Load facts, reconcile monthly totals and execute T-SQL catalogue
         run: python warehouse.py --sqlserver
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock
+      - run: ruff check . && ruff format --check . && node --check web/app.js
+      - run: python warehouse.py && python reports.py
+      - run: python -m pytest -q
+      - run: docker compose config --quiet
+      - run: docker build -t insight . && docker run --rm insight python -c "import streamlit, analytics, reports, forecast"

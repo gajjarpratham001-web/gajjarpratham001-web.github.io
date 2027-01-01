@@ -149,7 +149,9 @@ def sqlserver():
         seen = {r[0] for r in cur.fetchall()}
         rows = {
             r["sha256"]: (r["sha256"], r["url"], r["retrieved"], r["period"])
-            for r in json.load(open("docs/sources.json")).values()
+            for r in json.loads(
+                Path("docs/sources.json").read_text(encoding="utf-8")
+            ).values()
             if r["sha256"] not in seen
         }
         if rows:

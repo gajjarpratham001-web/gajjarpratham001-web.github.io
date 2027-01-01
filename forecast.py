@@ -104,12 +104,12 @@ def fit(series, horizon=12, cap=np.inf):
 
 def metrics(y, p, scale):
     e = np.abs(np.array(y) - np.array(p))
-    return dict(
-        mae=round(float(e.mean()), 3),
-        rmse=round(float(np.sqrt(np.mean(e**2))), 3),
-        wape=round(float(100 * sum(e) / sum(y)), 3) if sum(y) else None,
-        mase=round(float(e.mean() / scale), 3) if scale else None,
-    )
+    return {
+        "mae": round(float(e.mean()), 3),
+        "rmse": round(float(np.sqrt(np.mean(e**2))), 3),
+        "wape": round(float(100 * sum(e) / sum(y)), 3) if sum(y) else None,
+        "mase": round(float(e.mean() / scale), 3) if scale else None,
+    }
 
 
 def evaluate(s, name):
@@ -144,48 +144,48 @@ def evaluate(s, name):
     fi = np.mean(np.abs(group[:, :-1]), axis=0)
     values = features(s.values, future.index[0], len(s))
     attr = explain.predict(DMatrix(np.array([values])), pred_contribs=True)[0]
-    report = dict(
-        winner=winner,
-        validation=v,
-        test=ts,
-        validationStart=validation.index[0].strftime("%Y-%m"),
-        testStart=test.index[0].strftime("%Y-%m"),
-        start=s.index[0].strftime("%Y-%m"),
-        end=s.index[-1].strftime("%Y-%m"),
-        coverage=round(float((abs(test[winner] - y) <= width).mean() * 100), 1),
-        width=width,
-        backtest=[
-            dict(
-                period=t.strftime("%Y-%m"),
-                actual=float(y[t]),
-                prediction=float(test.loc[t, winner]),
-                naive=float(test.loc[t, "Seasonal naive"]),
-            )
+    report = {
+        "winner": winner,
+        "validation": v,
+        "test": ts,
+        "validationStart": validation.index[0].strftime("%Y-%m"),
+        "testStart": test.index[0].strftime("%Y-%m"),
+        "start": s.index[0].strftime("%Y-%m"),
+        "end": s.index[-1].strftime("%Y-%m"),
+        "coverage": round(float((abs(test[winner] - y) <= width).mean() * 100), 1),
+        "width": width,
+        "backtest": [
+            {
+                "period": t.strftime("%Y-%m"),
+                "actual": float(y[t]),
+                "prediction": float(test.loc[t, winner]),
+                "naive": float(test.loc[t, "Seasonal naive"]),
+            }
             for t in test.index
         ],
-        shap=[
-            dict(
-                feature=f,
-                mean=float(fi[j]),
-                contribution=float(attr[j]),
-                value=float(values[j]),
-            )
+        "shap": [
+            {
+                "feature": f,
+                "mean": float(fi[j]),
+                "contribution": float(attr[j]),
+                "value": float(values[j]),
+            }
             for j, f in enumerate(NAMES)
         ],
-        expected=float(attr[-1]),
-        xgb=float(attr.sum()),
-        points=group[:, :-1].round(3).tolist(),
-    )
+        "expected": float(attr[-1]),
+        "xgb": float(attr.sum()),
+        "points": group[:, :-1].round(3).tolist(),
+    }
     rows = [
-        dict(
-            scope="England",
-            metric=name,
-            period=t.strftime("%Y-%m"),
-            estimate=v,
-            low=max(0, v - width),
-            high=min(cap, v + width),
-            model=winner,
-        )
+        {
+            "scope": "England",
+            "metric": name,
+            "period": t.strftime("%Y-%m"),
+            "estimate": v,
+            "low": max(0, v - width),
+            "high": min(cap, v + width),
+            "model": winner,
+        }
         for t, v in future[winner].items()
     ]
     print(name, winner, ts[winner], report["coverage"], flush=True)
@@ -198,15 +198,17 @@ def baseline(s, scope, name, h=3, lag=12):
     delta = s.diff(lag).dropna()
     width = delta.abs().quantile(0.9, interpolation="higher")
     return [
-        dict(
-            scope=scope,
-            metric=name,
-            period=t.strftime("%Y-%m"),
-            estimate=v,
-            low=max(v - width, 0),
-            high=min(100 if lag == 4 else np.inf, v + width),
-            model="Seasonal naive",
-        )
+        {
+            "scope": scope,
+            "metric": name,
+            "period": t.strftime("%Y-%m"),
+            "estimate": v,
+            "low": max(v - width, 0),
+            "high": min(
+                100 if lag == 4 or name == "Performance" else np.inf, v + width
+            ),
+            "model": "Seasonal naive",
+        }
         for t, v in zip(
             pd.date_range(
                 s.index[-1] + pd.DateOffset(months=12 // lag),
@@ -236,12 +238,12 @@ def run():
         stl = STL(n[key], period=12, robust=True).fit()
         reports[metric]["stl"] = (
             pd.DataFrame(
-                dict(
-                    period=n.period,
-                    trend=stl.trend,
-                    seasonal=stl.seasonal,
-                    residual=stl.resid,
-                )
+                {
+                    "period": n.period,
+                    "trend": stl.trend,
+                    "seasonal": stl.seasonal,
+                    "residual": stl.resid,
+                }
             )
             .round(3)
             .to_dict("records")
@@ -252,8 +254,20 @@ def run():
         for scope, g in a.groupby(key):
             if len(g) < 36:
                 continue
-            for field, metric in [("attend", "Attendances"), ("admit", "Admissions")]:
-                s = g.groupby("period")[field].sum(min_count=1)
+            totals = g.groupby("period")[["attend", "admit", "within4", "over4"]].sum(
+                min_count=1
+            )
+            totals["performance"] = (
+                100
+                * totals.within4
+                / (totals.within4 + totals.over4).replace(0, np.nan)
+            )
+            for field, metric in [
+                ("attend", "Attendances"),
+                ("admit", "Admissions"),
+                ("performance", "Performance"),
+            ]:
+                s = totals[field].copy()
                 s.index = pd.to_datetime(s.index)
                 s = s.reindex(months)
                 if s.min() > 0:
@@ -264,7 +278,8 @@ def run():
     forecasts.extend(baseline(occupancy, "England", "Acute occupancy", 4, 4))
     (OUT / "models.json").write_text(
         json.dumps(
-            dict(trained=datetime.now(UTC).isoformat(), models=reports), allow_nan=False
+            {"trained": datetime.now(UTC).isoformat(), "models": reports},
+            allow_nan=False,
         )
     )
     pd.DataFrame(forecasts).to_parquet(OUT / "forecast.parquet", index=False)

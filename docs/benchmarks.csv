@@ -1,0 +1,2 @@
+scope,metric,from_month,to_month,reference,interpretation,source
+England,Arrival to departure within four hours,2017-04,2026-11,95,Historical comparator applied over this study only. Not a time series of current operational targets.,https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/

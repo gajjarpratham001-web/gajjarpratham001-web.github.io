@@ -51,7 +51,7 @@ def discover():
     def add(feed, period, url, title):
         key = feed + "_" + period
         if key not in items:
-            items[key] = dict(feed=feed, period=period, url=url, title=title)
+            items[key] = {"feed": feed, "period": period, "url": url, "title": title}
 
     for link, title in links(AE):
         if (
@@ -64,18 +64,18 @@ def discover():
         if not match or int(match[1]) < 2017:
             continue
         for u, t in links(link):
-            m = re.search(r"([a-z]+)\s+(20\d\d)", t, re.I)
+            m = re.search(r"([a-z]+)\s+(20\d\d)", t, re.IGNORECASE)
             if (
                 not m
                 or not u.endswith((".xls", ".xlsx"))
-                or not re.search(r"monthly.*a.?e", t, re.I)
+                or not re.search(r"monthly.*a.?e", t, re.IGNORECASE)
             ):
                 continue
             month = m[1].title()
             if month in calendar.month_name:
                 add("ae", f"{m[2]}-{list(calendar.month_name).index(month):02}", u, t)
     for u, t in links(BEDS):
-        m = re.search(r"Quarter\s*(\d)\D+(20\d\d)", t, re.I)
+        m = re.search(r"Quarter\s*(\d)\D+(20\d\d)", t, re.IGNORECASE)
         if m and int(m[2]) >= 2017 and u.endswith((".xlsx", ".xls")):
             q = int(m[1])
             add("beds", f"{int(m[2]) + (q == 4)}-{[0, 6, 9, 12, 3][q]:02}", u, t)
@@ -140,24 +140,26 @@ def run(refresh=False):
             else prev.get("previous"),
         )
 
+    failed = []
     with ThreadPoolExecutor(4) as pool:
         futures = {k: pool.submit(save, (k, v)) for k, v in items.items()}
         for k, f in futures.items():
             try:
                 old[k] = f.result()
             except Exception:
-                logging.exception("Download failed for %s", k)
+                failed.append(k)
+                logging.getLogger(__name__).exception("Download failed for %s", k)
             manifest.write_text(json.dumps(old, indent=2))
     print(
         json.dumps(
-            dict(
-                discovered=len(items),
-                available=len(old),
-                failed=list(set(items) - set(old)),
-            )
+            {
+                "discovered": len(items),
+                "available": len(old),
+                "failed": failed,
+            }
         )
     )
-    if set(items) - set(old):
+    if failed or not items:
         raise RuntimeError("Incomplete release. Inspect errors and rerun.")
 
 
