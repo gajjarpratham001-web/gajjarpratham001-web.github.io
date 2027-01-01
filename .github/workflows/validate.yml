@@ -1,5 +1,11 @@
 name: NHS Insight validation
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore:
+      - '**/*.md'
+      - 'screenshots/**'
+      - 'LICENSE'
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -43,4 +49,11 @@ jobs:
       - run: python warehouse.py && python reports.py
       - run: python -m pytest -q
       - run: docker compose config --quiet
-      - run: docker build -t insight . && docker run --rm insight python -c "import streamlit, analytics, reports, forecast"
+      - name: Validate Docker services end to end
+        run: |
+          pw="Aa9_$(openssl rand -hex 18)"
+          echo "::add-mask::$pw"
+          export MSSQL_SA_PASSWORD="$pw"
+          docker compose --profile sql up -d --build --wait app sqlserver
+          docker compose --profile sql run --build --rm load
+          curl -fsS http://127.0.0.1:8501/_stcore/health

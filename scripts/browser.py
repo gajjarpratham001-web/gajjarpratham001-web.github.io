@@ -12,7 +12,7 @@ with sync_playwright() as p:
     errors = []
     for w in [1440, 390]:
         tab = b.new_page(viewport={"width": w, "height": 960})
-        tab.on("pageerror", lambda e: errors.append(str(e)))
+        tab.on("pageerror", lambda e: errors.append(e.stack))
         tab.on(
             "console",
             lambda msg: errors.append(msg.text) if msg.type == "error" else None,
@@ -52,6 +52,7 @@ with sync_playwright() as p:
                 assert "London" in d.value.path().read_text()
                 tab.select_option("[data-key=region]", "England")
             if link == "#plan":
+                assert tab.evaluate("simulate().every(r=>r.latestObserved>0)")
                 assert tab.evaluate(
                     "simulate().every((r,i)=>Math.abs(r.remaining-D.example[i].remaining)<0.01)"
                 )
@@ -59,6 +60,9 @@ with sync_playwright() as p:
                 assert tab.evaluate("S.budget") == 15000
                 tab.click("#reset")
             if link == "#map":
+                for measure in ["predicted", "flagged", "occupancy", "performance"]:
+                    tab.select_option("[data-key=category]", measure)
+                tab.select_option("[data-key=mapRegion]", "London")
                 tab.fill("#find input", "Barts")
                 tab.click("#find button:first-of-type")
                 assert tab.locator(".leaflet-interactive").count() > 0

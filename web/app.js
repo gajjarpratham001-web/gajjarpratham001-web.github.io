@@ -96,6 +96,8 @@ const S = {
   length: 12,
   category: "performance",
   sites: "Site clusters",
+  mapRegion: "England",
+  bedScope: "R0A",
   w0: 50,
   w1: 30,
   w2: 20,
@@ -126,6 +128,9 @@ const metrics = {
     dta12: "12h+ waits",
     pressure: "Pressure score",
     daily: "Daily average",
+    occupancy: "G&A occupancy",
+    predicted: "Forecast visits",
+    flagged: "Flagged measures",
     growth: "Annual growth",
   };
 const esc = (s) =>
@@ -978,6 +983,76 @@ function forecast() {
       : "")
   );
 }
+function capacityScope(rows, spec) {
+  const valid = rows.filter(
+    (r) => r["open_" + spec] > 0 && r["used_" + spec] != null,
+  );
+  return rate(sum(valid, "used_" + spec), sum(valid, "open_" + spec));
+}
+function capacityDetail(s, list, spec, x) {
+  const local = s
+    .filter((r) => r.period <= x.period)
+    .map((r) => {
+      const b = D.beds.filter(
+        (a) =>
+          a.period === r.period &&
+          (areas.includes(S.bedScope)
+            ? a.region === S.bedScope
+            : a.code === S.bedScope),
+      );
+      return { ...r, local: capacityScope(b, spec) };
+    });
+  const groups = uniq(list.map((r) => r.region))
+    .map((code) => ({
+      code,
+      occupancy: capacityScope(
+        list.filter((r) => r.region === code),
+        spec,
+      ),
+    }))
+    .sort(by("occupancy"));
+  let streak = 0;
+  for (let r of [...local].reverse()) {
+    if (!(r.local >= 90)) break;
+    streak++;
+  }
+  return wrap(
+    "grid",
+    box(
+      "Reporting regions",
+      "Occupancy across reported beds · " + month(x.period),
+      groups.length
+        ? bars(groups, "occupancy", 100)
+        : empty("No available beds in this specialty."),
+    ),
+    box(
+      "Compare occupancy",
+      "Quarterly percentages · gaps indicate missing or zero capacity",
+      chart(
+        [
+          trace(local, "occupancy", "England"),
+          trace(local, "local", S.bedScope, teal),
+        ],
+        210,
+        { ticksuffix: "%" },
+      ) +
+        note(
+          esc(S.bedScope) +
+            " · " +
+            streak +
+            " consecutive reported quarters at or above 90% through this quarter. This is an illustrative reference. Available beds alone cannot establish staffing capacity.",
+        ),
+      sel(
+        "bedScope",
+        {
+          ...Object.fromEntries(areas.slice(1).map((a) => [a, a])),
+          ...dict(D.beds),
+        },
+        "Capacity area",
+      ),
+    ),
+  );
+}
 function beds() {
   let spec = S.spec,
     s = D.bed_totals.map((r) => ({
@@ -1047,6 +1122,7 @@ function beds() {
         { ticksuffix: "%" },
       ),
     ) +
+    capacityDetail(s, list, spec, x) +
     box(
       "Provider occupancy",
       "Positive capacity only · provider codes reflect reporting at the time",
@@ -1232,8 +1308,41 @@ function flags() {
   );
 }
 function geography(regs) {
+  const quarter = D.bed_totals.filter((r) => r.period <= S.date).at(-1)?.period;
+  const cap = D.beds.filter((r) => r.period === quarter);
+  const projections = D.forecast.filter(
+    (r) => r.metric === "Attendances" && r.period === offset(end, 1),
+  );
+  const flags = D.anomalies.filter((r) => r.period === S.date);
+  function extra(r) {
+    return {
+      ...r,
+      occupancy: capacityScope(
+        cap.filter((b) => b.region === r.code || b.code === r.code),
+        "acute",
+      ),
+      bedPeriod: quarter,
+      predicted: projections.find((t) => t.scope === r.code)?.estimate ?? null,
+      forecastPeriod: offset(end, 1),
+      flagged: flags.filter((t) => t.code === r.code).length,
+    };
+  }
+  regs = regs.map(extra);
+  const mapLabel =
+    S.category === "occupancy"
+      ? "Quarter to " + month(quarter)
+      : S.category === "predicted"
+        ? month(offset(end, 1)) + " · latest forecast"
+        : month(S.date);
+
   let k = S.category,
-    active = D.ae.filter((r) => r.period === S.date),
+    active = D.ae
+      .filter(
+        (r) =>
+          r.period === S.date &&
+          (S.mapRegion === "England" || S.mapRegion === r.region),
+      )
+      .map(extra),
     lookup = Object.fromEntries(active.map((r) => [r.code, r])),
     sites = D.sites.filter(
       (s) =>
@@ -1242,15 +1351,22 @@ function geography(regs) {
           .toLowerCase()
           .includes(S.q.toLowerCase()),
     ),
-    max = Math.max(...regs.map((r) => r[k])),
-    min = Math.min(...regs.map((r) => r[k])),
+    max = Math.max(...regs.map((r) => r[k]).filter(Number.isFinite)),
+    min = Math.min(...regs.map((r) => r[k]).filter(Number.isFinite)),
     scale = ["#c9e4fc", "#91c1f5", "#548ee3", "#275eb6", "#163f84"],
     color = (v) =>
       v == null
         ? "#d0d8e4"
         : scale[Math.min(4, Math.floor((5 * (v - min)) / (max - min || 1)))];
   queue.push(() => {
-    map = L.map("map", { scrollWheelZoom: false, maxZoom: 16, minZoom: 4 });
+    map = L.map("map", {
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
+      scrollWheelZoom: false,
+      maxZoom: 16,
+      minZoom: 4,
+    });
     map.attributionControl.setPrefix("Leaflet");
     map.attributionControl.addAttribution("ONS · OS © Crown copyright 2024");
     let layer = L.geoJSON(shapes, {
@@ -1276,8 +1392,12 @@ function geography(regs) {
         );
       },
     }).addTo(map);
-    map.fitBounds(layer.getBounds());
+    const selected = layer
+      .getLayers()
+      .find((l) => l.feature.properties.NHSER24NM === S.mapRegion);
+    map.fitBounds((selected || layer).getBounds());
     let group = L.markerClusterGroup({
+      animate: false,
       maxClusterRadius: 35,
       iconCreateFunction: (c) =>
         L.divIcon({
@@ -1313,13 +1433,19 @@ function geography(regs) {
       );
       map.addLayer(group);
       if (S.q && sites.length)
-        map.fitBounds(group.getBounds(), { maxZoom: 11, padding: [25, 25] });
+        map.fitBounds(group.getBounds(), {
+          animate: false,
+          maxZoom: 11,
+          padding: [25, 25],
+        });
     }
   });
   return (
     title(
       "NHS England reporting regions and directory locations",
-      periodControl(months.filter((p) => p >= "2019-04")) +
+      (k === "predicted"
+        ? ""
+        : periodControl(months.filter((p) => p >= "2019-04"))) +
         sel(
           "category",
           {
@@ -1327,9 +1453,13 @@ function geography(regs) {
             attend: "Attendances",
             admit: "Admissions",
             pressure: "Pressure score",
+            occupancy: "G&A occupancy",
+            predicted: "Next-month forecast",
+            flagged: "Flagged measures",
           },
           "Map measure",
         ) +
+        sel("mapRegion", areas, "Zoom and filter sites") +
         sel("sites", ["Site clusters", "Regions only"], "Layer"),
       regs,
     ) +
@@ -1337,7 +1467,7 @@ function geography(regs) {
       "split",
       box(
         "Regional " + labels[k].toLowerCase(),
-        month(S.date) + " · select a region or cluster",
+        mapLabel + " · select a region or cluster",
         '<div class="map" id="map"></div>' +
           wrap(
             "legend",
@@ -1350,7 +1480,12 @@ function geography(regs) {
       box(
         "Across England",
         "Equal-width scale across reported values",
-        bars([...regs].sort(by(k)), k, max) +
+        bars([...regs].sort(by(k)), k, max || 1) +
+          (k === "flagged"
+            ? note(
+                "Counts of flagged measures at each aggregation level. Zero can also reflect insufficient history. Regional flags are computed on regional totals.",
+              )
+            : "") +
           (S.sites === "Site clusters"
             ? ' <form id="find" class="report"><label>Find a directory site or parent</label><p><input name="q" aria-label="Site or provider" value="' +
               esc(S.q) +
@@ -1417,6 +1552,9 @@ function simulate() {
       capacityChange: S.capacity,
       goal: S.goal,
       budget: S.budget,
+      latestObserved: D.regions.find(
+        (a) => a.period === end && a.code === r.region,
+      )?.admit,
       priority: S.priority,
       minimum: S.minimum,
       maximum: S.maximum,
@@ -1497,7 +1635,9 @@ function plan() {
           "Continuous bed equivalents · the equal-share comparison leaves unused shares unassigned",
           table(rows, {
             region: "Region",
-            simulated: "Admissions",
+            latestObserved: "Latest actual",
+            forecast: "Forecast",
+            simulated: "Simulation",
             capacity: "Capacity",
             required: "Required",
             allocated: "Added",
@@ -1512,6 +1652,26 @@ function plan() {
         )
       : "")
   );
+}
+function shapDistribution(m, features) {
+  const series = features.map((r, i) => {
+    let j = m.shap.findIndex((a) => a.feature === r.feature);
+    return {
+      type: "scatter",
+      mode: "markers",
+      name: "",
+      x: m.points.map((p) => p[j]),
+      y: m.points.map((_, k) => 10 - i + (((k * 17) % 29) - 14) * 0.019),
+      marker: { size: 5, color: blue, opacity: 0.44 },
+      hovertemplate: esc(r.feature) + " · %{x:,.3f}<extra></extra>",
+    };
+  });
+  return chart(series, 370, {
+    tickmode: "array",
+    tickvals: features.map((_, i) => 10 - i),
+    ticktext: features.map((r) => r.feature),
+    showgrid: true,
+  });
 }
 function explain() {
   let m = D.models.models[S.metric],
@@ -1552,6 +1712,11 @@ function explain() {
             "Bar lengths show absolute size. Teal adds to the baseline and orange subtracts from it.",
           ),
       ),
+    ) +
+    box(
+      "SHAP distribution",
+      "Each dot represents one training month. Values left of zero reduce the estimate. Vertical offsets separate overlapping dots.",
+      shapDistribution(m, r),
     ) +
     box(
       "Feature values",
@@ -1736,7 +1901,7 @@ function quality() {
     ) +
     box(
       "National reconciliation",
-      "Provider sum minus published time series · the two Type 1 exceptions affect components only",
+      "Published time series minus provider sum · the two Type 1 exceptions affect components only",
       table([...ds].reverse(), {
         period: "Month",
         attend: "Visits",
@@ -1795,6 +1960,7 @@ function about() {
   );
 }
 function render() {
+  if (page === "map" && S.category === "predicted") S.date = end;
   if (map) {
     map.remove();
     map = null;

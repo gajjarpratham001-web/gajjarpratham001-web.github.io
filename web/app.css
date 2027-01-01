@@ -763,3 +763,9 @@ footer {
     break-inside: avoid;
   }
 }
+.map.leaflet-container {
+  background: #edf4fa;
+}
+.legend .dot {
+  flex-shrink: 0;
+}

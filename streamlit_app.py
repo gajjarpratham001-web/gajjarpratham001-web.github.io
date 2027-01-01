@@ -352,7 +352,7 @@ elif i == 13:
             }
         )
     st.caption(
-        "Provider sums minus published totals. Component exclusions can affect Type 1 counts."
+        "Time series minus provider sums for national checks. File checks use provider sums minus file totals."
     )
     show(data["reconciliation"], "checks")
 elif i == 14:
