@@ -41,39 +41,132 @@ function switchTheme(){
   portal.color()
   get('announce').textContent=['Green','White and blue','Black and white','Purple','Gold'][i]+' theme'
 }
-let drag=null,animation
-function bounce(distance,angle){
-  cord.style.height='';cord.style.transform=''
-  if(paused)return
-  const base=cord.offsetHeight
-  animation=cord.animate([
-    {height:base+distance+'px',transform:'rotate('+angle+'deg)'},
-    {height:base-5+'px',transform:'rotate(-8deg)',offset:.28},
-    {height:base+2+'px',transform:'rotate(5deg)',offset:.54},
-    {height:base+'px',transform:'rotate(-2deg)',offset:.78},
-    {height:base+'px',transform:'rotate(0deg)'}
-  ],{duration:680,easing:'ease-out'})
+// The button stays anchored. The handle moves in polar coordinates so the
+// cord can stretch and swing independently without moving its ceiling pin.
+function installCord(){
+  const handle=cord.querySelector('.handle')
+  const thread=cord.querySelector('path')
+  const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
+  let length=0,rest=0,angle=0,speed=0,spin=0,bend=0
+  let grip=null,frame=0,last=0,pin=0,edge=0,radius=0
+  const quiet=()=>paused||motion.matches
+
+  function bounds(){
+    const rect=cord.getBoundingClientRect()
+    pin=rect.width/2
+    edge=document.documentElement.clientWidth-rect.left-pin
+    radius=handle.offsetHeight/2
+    rest=rect.height-radius
+    if(!length)length=rest
+    update()
+  }
+  function constrain(){
+    const limit=Math.acos(clamp((radius+3)/length,0,1))
+    const right=Math.asin(clamp((edge-radius-4)/length,0,1))
+    const safe=clamp(angle,-Math.min(1.16,limit),Math.min(1.16,limit,right))
+    if(safe!==angle)spin*=-.25
+    angle=safe
+  }
+  function paint(){
+    constrain()
+    const x=length*Math.sin(angle),y=length*Math.cos(angle)
+    const bow=clamp(bend,-length*.13,length*.13)
+    thread.setAttribute('d',`M${pin} -2 Q${pin+x*.5+bow} ${y*.5} ${pin+x} ${y}`)
+    handle.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${-angle*.72}rad)`
+  }
+  function update(){
+    if(quiet()){
+      if(!grip){length=rest;angle=0}
+      spin=speed=bend=0
+      paint()
+      return
+    }
+    if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+  }
+  function tick(now){
+    frame=0
+    if(quiet()){update();return}
+    let dt=clamp((now-last)/1000,0,.05)
+    last=now
+    // Small physics steps keep the spring stable at different refresh rates.
+    while(dt>0){
+      const h=Math.min(dt,1/120)
+      if(grip){
+        const blend=1-Math.exp(-38*h)
+        const dr=(grip.length-length)*blend,da=(grip.angle-angle)*blend
+        speed+=(dr/h-speed)*h*19
+        spin+=(da/h-spin)*h*19
+        length+=dr
+        angle+=da
+      }else{
+        speed+=(-265*(length-rest)-18*speed)*h
+        spin+=(-3700*Math.sin(angle)/Math.max(length,25)-4.9*spin)*h
+        length+=speed*h
+        angle+=spin*h
+        if(length<radius+6){length=radius+6;speed=Math.abs(speed)*.28}
+      }
+      bend+=(-spin*length*.047-bend)*(1-Math.exp(-13*h))
+      dt-=h
+    }
+    const target=grip?.length??rest,rotation=grip?.angle??0
+    if(Math.abs(length-target)<.07&&Math.abs(speed)<.5&&
+       Math.abs(angle-rotation)<.001&&Math.abs(spin)<.009&&Math.abs(bend)<.1){
+      length=target;angle=rotation;speed=spin=bend=0
+    }else frame=requestAnimationFrame(tick)
+    paint()
+  }
+  function tug(){
+    if(!quiet()){
+      speed=535
+      spin=-1.05
+      update()
+    }
+  }
+  cord.onpointerdown=e=>{
+    if(e.button!==0||grip)return
+    cord.setPointerCapture(e.pointerId)
+    grip={id:e.pointerId,x:e.clientX,y:e.clientY,
+      startX:length*Math.sin(angle),startY:length*Math.cos(angle),length,angle,moved:false}
+    speed=spin=0
+  }
+  cord.onpointermove=e=>{
+    if(!grip||e.pointerId!==grip.id)return
+    const dx=e.clientX-grip.x,dy=e.clientY-grip.y
+    grip.moved ||= Math.hypot(dx,dy)>5
+    const x=clamp(grip.startX+dx,-155,edge-radius-4)
+    const y=Math.max(radius+6,grip.startY+dy)
+    const stretch=Math.hypot(x,y)-rest
+    grip.length=rest+(stretch>0?155*Math.tanh(stretch/155):stretch*.35)
+    const maxTurn=Math.acos(clamp((radius+4)/grip.length,0,1))
+    const right=Math.asin(clamp((edge-radius-4)/grip.length,0,1))
+    grip.angle=clamp(Math.atan2(x,y),-Math.min(1.12,maxTurn),Math.min(right,maxTurn))
+    if(quiet()){length=grip.length;angle=grip.angle}
+    update()
+  }
+  function release(e){
+    if(!grip||e.pointerId!==grip.id)return
+    const moved=grip.moved
+    grip=null
+    speed=clamp(speed,-650,650)
+    spin=clamp(spin,-5,5)
+    if(e.type==='pointerup'){
+      switchTheme()
+      if(!moved)tug()
+    }
+    update()
+  }
+  cord.onpointerup=cord.onpointercancel=cord.onlostpointercapture=release
+  cord.onclick=e=>{if(e.detail===0&&!grip){switchTheme();tug()}}
+  bounds()
+  if('ResizeObserver' in window){
+    const observer=new ResizeObserver(bounds)
+    observer.observe(cord)
+    observer.observe(handle)
+  }
+  window.addEventListener('resize',bounds)
 }
-cord.onpointerdown=e=>{
-  if(e.button!==0||drag)return
-  animation?.cancel()
-  cord.setPointerCapture(e.pointerId)
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,base:cord.offsetHeight,d:0,a:0}
-}
-cord.onpointermove=e=>{
-  if(!drag||e.pointerId!==drag.id)return
-  drag.d=Math.min(105,Math.max(0,e.clientY-drag.y)*.78)
-  drag.a=Math.min(18,Math.max(-18,(drag.x-e.clientX)*.25))
-  cord.style.height=drag.base+drag.d+'px'
-  cord.style.transform='rotate('+drag.a+'deg)'
-}
-cord.onpointerup=cord.onpointercancel=e=>{
-  if(!drag||e.pointerId!==drag.id)return
-  if(e.type==='pointerup')switchTheme()
-  bounce(Math.max(28,drag.d),drag.a)
-  drag=null
-}
-cord.onclick=e=>{if(e.detail===0){switchTheme();bounce(28,0)}}
+installCord()
+
 const home=get('home'),inside=get('inside'),footer=get('contact')
 history.scrollRestoration='manual'
 function arrive(){
@@ -166,7 +259,6 @@ function selectJob(index){
     button.tabIndex=selected?0:-1
     const details=get('role'+i)
     details.hidden=!selected
-    if(selected)reveal(details,'translateY(20px)',0,460)
   })
 }
 chapter.onclick=()=>{
@@ -174,8 +266,7 @@ chapter.onclick=()=>{
   chapter.setAttribute('aria-expanded',String(!roles.hidden))
   chapter.querySelector('.hint').textContent=roles.hidden?'Explore 4 roles':'Close roles'
   if(!roles.hidden){
-    tabs.forEach((tab,i)=>reveal(tab,'translateX(-24px)',i*65))
-    reveal(document.querySelector('.role-panels'),'translateY(32px)',160)
+    tabs.forEach((tab,i)=>reveal(tab,'translateY(48px)',i*75,760))
     get('experience').scrollIntoView({behavior:paused?'instant':'smooth'})
   }
 }
@@ -190,14 +281,65 @@ tabs.forEach((button,index)=>{
     selectJob(selected)
   }
 })
-const enterView=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-    if(!entry.isIntersecting)return
-    enterView.unobserve(entry.target)
-    reveal(entry.target,'translateY(32px)',0,700)
+// Let titles lead, then bring each paragraph into view independently.
+const scrollItems=document.querySelectorAll(
+  '.books summary, .study p, #experience h2, [role=tabpanel] > *, '+
+  '#about h2, .bio > *, #contact > *'
+)
+const rises=new Map()
+function rise(element,delay,heading=false){
+  if(paused||motion.matches||!element.animate||element.matches(':focus-within'))return
+  rises.get(element)?.cancel()
+  const height=Math.min(innerHeight*.14,heading?128:84)
+  const animation=element.animate([
+    {opacity:0,transform:'perspective(850px) translate3d(0,'+height+'px,-'+(heading?160:90)+'px) rotateX('+(heading?23:10)+'deg)'},
+    {opacity:1,transform:'perspective(850px) translate3d(0,0,0) rotateX(0deg)'}
+  ],{duration:heading?1050:870,delay,easing:'cubic-bezier(.18,.7,.18,1)',fill:'backwards'})
+  rises.set(element,animation)
+  animation.oncancel=animation.onfinish=()=>{
+    if(rises.get(element)===animation)rises.delete(element)
+  }
+}
+function revealOnScroll(){
+  if(!('IntersectionObserver' in window))return
+  // Extend above the document so a jump from footer to top still resets the headings.
+  const enterView=new IntersectionObserver(entries=>{
+    let order=0
+    for(const entry of entries){
+      const item=entry.target
+      if(!entry.isIntersecting){
+        // Re-arm only below the screen. A rise can temporarily move the
+        // text out of view, so ignore exits caused by its own transform.
+        if(!entry.boundingClientRect.height||
+          (!rises.has(item)&&entry.boundingClientRect.top>=innerHeight)){
+          item.classList.add('rise-ready')
+        }
+        continue
+      }
+      if(!item.classList.contains('rise-ready'))continue
+      item.classList.remove('rise-ready')
+      if(entry.boundingClientRect.bottom<0)continue
+      const delay=Math.min(order++*80,240)
+      const parts=item.querySelectorAll('.word, .hint, .end > a')
+      if(parts.length){
+        parts.forEach((part,i)=>rise(part,delay+i*75,part.classList.contains('word')))
+      }else rise(item,delay)
+    }
+  },{rootMargin:'2000% 0px 0px'})
+  scrollItems.forEach(item=>{
+    item.classList.add('rise-ready')
+    enterView.observe(item)
   })
-},{rootMargin:'0px 0px -7% 0px'})
-;[chapter,...document.querySelectorAll('#about > *,#contact > *, .books')].forEach(el=>enterView.observe(el))
+}
+revealOnScroll()
+document.addEventListener('focusin',event=>{
+  for(const [el,animation] of rises){
+    if(el.contains(event.target)||event.target.contains(el))animation.finish()
+  }
+})
+motion.addEventListener('change',()=>{
+  if(motion.matches)for(const animation of rises.values())animation.finish()
+})
 function tuckCord(){root.classList.toggle('past-intro',scrollY>100)}
 addEventListener('scroll',tuckCord,{passive:true})
 tuckCord()

@@ -19,12 +19,13 @@ header{position:absolute;top:0;left:0;right:0;height:var(--head);justify-content
 .cv,.end a{padding-block:10px}
 .cv:hover,.end a:hover,.logo:hover,summary:hover{color:var(--accent)}
 .cv svg,.end svg,.mail svg{width:.87em;height:.87em}
-#cord{position:fixed;z-index:15;right:calc(var(--pad) - 16px);top:0;width:54px;height:calc(var(--head) + 26px);touch-action:none;user-select:none;transform-origin:top center;display:flex;justify-content:center;align-items:center;flex-direction:column;cursor:grab;transition:none}
+#cord{position:fixed;z-index:15;right:calc(var(--pad) - 16px);top:0;width:54px;height:calc(var(--head) + 26px);touch-action:none;user-select:none;cursor:grab;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #cord:active{cursor:grabbing}
-.thread{width:2px;background:repeating-linear-gradient(20deg,var(--muted) 0 2px,var(--ink) 2px 3px);flex:1}
-.handle{border-radius:50%;display:grid;place-items:center;color:var(--on);background:var(--accent);box-shadow:0 0 26px color-mix(in srgb,var(--accent) 25%,transparent);width:34px;height:34px;transition:background .5s,transform .3s;flex:none}
+.thread{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1 2.2}
+.handle{position:absolute;top:0;left:50%;transform:translate(-50%,55px);border-radius:50%;display:grid;place-items:center;color:var(--on);background:var(--accent);box-shadow:0 0 26px color-mix(in srgb,var(--accent) 25%,transparent);width:34px;height:34px;transition:background .36s,box-shadow .25s;will-change:transform}
 .handle svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
-#cord:hover .handle{transform:scale(1.12)}
+@media (hover:hover){#cord:hover .handle{box-shadow:0 0 30px color-mix(in srgb,var(--accent) 48%,transparent)}}
+#cord:active .handle{box-shadow:0 0 34px color-mix(in srgb,var(--accent) 60%,transparent)}
 #home{position:relative;display:flex;flex-direction:column;min-height:max(690px,100svh);padding-inline:var(--pad)}
 .hero{position:relative;display:flex;flex:1;align-items:center;padding:calc(var(--head) + 1.6vw) 0 4vw}
 #art{position:absolute;left:calc(-1 * var(--pad));top:0;width:100vw;height:100%;pointer-events:none;z-index:0}
@@ -58,7 +59,11 @@ summary:after{content:'+';margin-left:auto;font-weight:350}
 details[open] summary:after{content:'−'}
 .study{margin-top:2em}
 .split{display:grid;grid-template-columns:48% 52%}
-.split h2{font-size:clamp(50px,5.85vw,130px);margin:0 0 .6em}
+@media screen and (prefers-reduced-motion:no-preference){
+ html:not(.still) .rise-ready:not(:focus-within){opacity:0}
+}
+h2 .word{display:inline-block;color:inherit;transform-origin:50% 100%}
+.split h2{align-self:start;font-size:clamp(50px,5.85vw,130px);margin:0 0 .6em}
 .bio p:first-child{font-size:clamp(25px,2.4vw,48px);color:var(--ink);line-height:1.23;letter-spacing:-.026em}
 .bio h3{margin-top:2.3em}
 #contact{padding-bottom:2.5vw}
@@ -177,8 +182,6 @@ html:has(dialog[open]){overflow:hidden}
 }
 
 /* Keep the pull within reach without covering the gallery and role controls. */
-#cord{transition:height .4s ease}
-#cord:active{transition:none}
 .past-intro #cord{height:52px}
 .past-intro .handle{width:29px;height:29px}
 .past-intro .handle svg{width:18px;height:18px}
