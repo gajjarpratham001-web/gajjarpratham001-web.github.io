@@ -283,6 +283,7 @@ h1{font-size:min(11.7vw,20svh);margin:0 0 .32em -.04em;letter-spacing:-.014em;li
 @media(max-width:380px){.work-header{align-items:start;flex-direction:column;gap:10px}}
 
 /* Preserve the original three-column dimensions while the rail scrolls. */
+.project:nth-child(5){--tone:#051e3e;--shine:#52b8ff;--phase:-3.4s}
 .project:nth-child(4){--tone:#3b0711;--shine:#ff646b;--phase:-1.3s}
 .gallery{
   --gap:clamp(18px,2.1vw,46px);

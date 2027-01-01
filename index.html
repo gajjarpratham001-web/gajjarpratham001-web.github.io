@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pratham Gajjar — Portfolio</title>
-<meta name="description" content="Explore Pratham Gajjar’s interactive retail, team formation, transport and bike-share projects.">
+<meta name="description" content="Explore Pratham Gajjar’s interactive retail, team formation, transport, healthcare and bike-share projects.">
 <link rel="icon" href="assets/pg.svg">
 <link rel="preload" href="assets/dm.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -17,7 +17,7 @@ try{
   localStorage.setItem('pg-theme',theme)
 }catch{}
 </script>
-<link rel="stylesheet" href="style.css?v=pulse1">
+<link rel="stylesheet" href="style.css?v=insight1">
 <script defer src="waves.js?v=tacttree1"></script>
 <script defer src="main.js?v=pulse1"></script>
 <noscript><style>
@@ -54,7 +54,7 @@ html:not(.entered){overflow:auto}
 <section id="projects" class="block" aria-labelledby="work-title" tabindex="-1">
  <div class="work-header">
   <h2 id="work-title">Selected work<span>.</span></h2>
-  <span class="eyebrow"><i></i>4 live projects</span>
+  <span class="eyebrow"><i></i>5 live projects</span>
  </div>
  <div class="gallery" id="gallery" tabindex="0" role="region" aria-label="Live projects. Swipe or use the arrow keys to browse.">
   <article class="project" aria-labelledby="work0">
@@ -116,6 +116,21 @@ html:not(.entered){overflow:auto}
     </div>
    </div>
    <template><p>How does London travel across the week? I analysed daily Tube and bus demand alongside 4.1 million Santander Cycles hires, then tested six forecasting methods on later dates.</p><p>Find busy stations on the map, compare forecasts with actual journeys or change the number of bikes available for a morning shift.</p></template>
+  </article>
+  <article class="project" aria-labelledby="work4">
+   <div class="poster">
+    <div class="cover"><img width="888" height="592" src="assets/nhs.webp" alt="A blue-lit hospital with a glowing pulse line"></div>
+    <div class="project-info">
+     <div class="eyebrow">Healthcare analytics</div>
+     <h3 id="work4">NHS Insight</h3>
+     <p>Compare A&amp;E waits across England, forecast demand and test hospital bed scenarios.</p>
+     <div class="project-actions">
+      <a class="launch" target="_blank" rel="noopener" aria-label="Open NHS Insight live project" href="https://gajjarpratham001-web.github.io/NHS-Insight/">Live project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button class="preview" aria-label="Preview NHS Insight" aria-haspopup="dialog">Preview</button>
+     </div>
+    </div>
+   </div>
+   <template><p>How do A&amp;E waits vary across England? I checked 116 months of NHS provider returns against national totals and compared eight forecasting methods on unseen months.</p><p>Compare two providers, explore a region or change the assumed length of stay to see how many beds a hypothetical scenario would require.</p></template>
   </article>
  </div>
  <div class="gallery-nav">
