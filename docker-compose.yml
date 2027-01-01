@@ -11,5 +11,25 @@ services:
       timeout: 3s
       retries: 25
     volumes: ["pgdata:/var/lib/postgresql/data"]
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@db/pulse
+    ports: ["127.0.0.1:8590:8590"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request,json; assert json.load(urllib.request.urlopen('http://localhost:8590/health'))['ready']"]
+      interval: 5s
+      retries: 24
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["127.0.0.1:5173:80"]
 volumes:
   pgdata:

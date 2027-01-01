@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!backend
+!pipelines
+!sql
+!data
+data/*
+!data/analytical
+**/__pycache__

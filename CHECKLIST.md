@@ -4,6 +4,6 @@
 - [x] Clean and profile source rows, derive station and network datasets
 - [x] Evaluate rolling forecasts and generate recommendations
 - [x] Load PostgreSQL, validate SQL and serve API
-- [ ] Implement 15 responsive views and static deployment
+- [x] Implement 15 responsive views and static deployment
 - [ ] Test builds, exports, interactive controls and mobile viewport
 - [ ] Document methodology and results, publish and check portfolio
